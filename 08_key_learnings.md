@@ -1,0 +1,49 @@
+# Key learnings and gotchas (cumulative)
+
+Add new ones at the end of the right section, dated.
+
+## Measurement and debugging method
+- When real motion and odometry disagree, compare the integrated twist with the pose, and check timing and dt, before blaming the controller. (CP1: a timer delay made odometry under-count 6%.)
+- **Always check against real ground truth.** Odometry can look perfect while being wrong, especially when the controller drives on that same odometry.
+- **Check ground truth against itself.** A heading change implies a lateral offset; if they disagree, suspect the measurement first. (2026-12-13)
+- **Ask how the data was produced before interpreting it.** Being picked up by hand looks exactly like a crash to an IMU. (2026-12-13)
+- **Units typed at prompts are a classic silent error.** It happened twice: mm instead of m, and mm instead of cm. Scripts should range-check robot dimensions. (2026-12-13)
+- Separate systematic errors (calibrate them) from random ones (they set the filter noise). Measure errors along the direction of motion, so CW/CCW and forward/backward scale errors don't cancel into fake noise.
+- **Skidding shows as odometry under-counting** (the wheels stop while the body slides). Compare with a gentle run of the same length to separate slip from scale error.
+- Keep the measurement-error budget in mind: ±0.8 deg ground truth can't separate two sensors that differ by 0.5 deg.
+
+## Firmware and embedded
+- **RCLib `rc_filter_march` stores the clamped output in its history.** A recursive PID with ki > 0 then loses whatever the clamp cut off: slow climb, reverse kick, wheels running on a zero command. Replaced by `wheel_pid`.
+- **micro-ROS throughput is limited by message count (about 260-300 messages/s), not size.** Adding a topic slows every other topic.
+- Interrupt work (IMU FIFO in a GPIO IRQ) delays the control timer: use the measured dt everywhere.
+- **DRV8874 PH/EN: duty 0 brakes (windings shorted); negative duty while rolling is plugging (harder).** Velocity-mode stops go through the PID's reverse output. The hardest stop is a velocity step with no deceleration ramp.
+- **Saturation breaks feedback.** Two independently saturated wheel loops lose steering authority, so the weaker wheel steers the robot. Desaturate both targets together.
+- **A sensor's status flag matters as much as its data.** The BHI160 quietly dropped its compass (status 0), making its mag-fused output a copy of the gyro-only one.
+
+## Sensors
+- **Gyro:** the dominant error is a wandering bias, not noise. It needs continuous estimation, and every stop is a free bias measurement.
+- **Gyro scale is direction-dependent** (CCW under-reads more). It was repeatable across CP1 and 2026-12-13.
+- Integrating the gyro on the Pi from a rate-limited topic loses samples; integrate in the firmware.
+- **A compass indoors reads the room** (steel, other robots), not north.
+- **The accelerometer can't give position** (double integration, tilt leaking gravity), but it's good for slip and impact detection.
+- **Lidar driver:** rays are stored newest-first and the scan is centred on its stamp. The template convention made deskew worse than none.
+
+## ROS and tooling
+- `/motor_vel` and other firmware topics are **best-effort**; a reliable subscriber receives nothing.
+- `ros2 bag record` as a child process steals stdin: use `--disable-keyboard-controls` and stdin=DEVNULL.
+- Keep rclpy from handling SIGINT (`SignalHandlerOptions.NO`) so Ctrl-C can still publish stop commands.
+- Send ROS double parameters as `0.0`, not `0`, or they're rejected with a type mismatch.
+- Run offline replays on an isolated `ROS_DOMAIN_ID` and never replay `/cmd_vel`.
+- One `ros2` CLI call takes about 4 s on the Pi.
+- Restart `controller_node` and the waypoint publisher for every run; reset odometry between tests.
+
+## Control and planning
+- Unlimited braking at 0.8 m/s tipped the robot over (CP1). The nub now allows 3 m/s^2 from 0.6 m/s without slip.
+- **Stopping distance shrinks with deceleration, but latency doesn't.** The harder the brake, the larger the share latency takes (5-7 cm overshoot at 3 m/s^2).
+- **Track direction meets hardware asymmetry:** on a CCW loop the weaker right wheel is always on the outside of the turn.
+- **Pure pursuit cuts corners by about the lookahead's effect.** In narrow mazes use a smaller L or a lower speed.
+
+## Process
+- Characterise at the level the controller works at: closed-loop wheel response, not motor physics. Make it a rerunnable script, because mass, battery and robot all change the numbers.
+- Keep experiments on `characterisation-testing` so they can't leak into competition builds.
+- Correct data where it's stored and record the correction (`meta.json`, notes).

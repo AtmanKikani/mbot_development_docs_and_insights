@@ -1,0 +1,42 @@
+# SLAM, localization and scan matching
+
+## What exists (`sources/cp2_slam_README.md`, `sources/mbot_slam_README.md`)
+- **`mbot_slam`:** occupancy-grid mapping (Bresenham, log-odds), MCL (400 particles, low-variance resampling) and SLAM (localize, then map, on one shared 2 cm grid).
+- **Real time on the Pi 5:**
+  - about 63 ms per update at 400 particles;
+  - cost about 4.9 ms + 0.144 ms per particle, so the limit is about 600 particles at 10 Hz.
+- **On the course `slam_test` bag:** SLAM map precision 96-97% within ±5 cm, against 92% for odometry-only mapping.
+- **Live SLAM of the CP1 maze, 9 min:**
+  - SLAM end pose 9.6 cm / 3 deg from truth;
+  - odometry 14.8 cm / 8 deg off;
+  - the controller drove on odometry.
+- **`localization_node`:** tested on bags only.
+- **`controller_node -p use_localization:=true`:** exists, never used live.
+
+## Lidar timing facts (found from data; the template is wrong)
+1. **Rays are stored backwards in time:** `ranges[N-1-k]` is the k-th ray measured.
+2. **The scan is centred on `header.stamp`,** not started at it.
+
+**Evidence:** `scripts/deskew_timing_sweep.py`. With the template's convention, deskewing made maps *worse* than not deskewing; with this convention, slightly better. **Don't "fix" it back.**
+
+## Deskew: current method and the concern (2026-12-13)
+- **Current (`MovingLaserScan::deskewScan`):** each ray's pose is **linearly interpolated** between the lidar poses at scan start and scan end (`stamp ∓ scan_time/2`).
+- **Atman's concern:** at about 10 Hz the scan takes about 0.1 s.
+  - Fast turns: at 3 rad/s the robot turns 17 deg within one scan.
+  - Velocity changes within a scan make linear interpolation between two poses inaccurate.
+- **Atman's recollection (2026-12-13, verbatim):** "i tried to combat this earlier by sampling more instead of interpolating poses between a scan start and end."
+  - Not found in the code, the CP2 README or the CP2 session record. **Verified on 2026-12-13: the code uses start/end linear interpolation.**
+  - Ask Atman what exactly was sampled (denser pose lookups across the scan is the likely meaning) before reworking deskew.
+- **Implications:**
+  - **For homing and calibration, match scans taken while the robot is stopped.** With zero motion, deskew doesn't matter; average a few stationary scans for less noise.
+  - Deskew only matters for scans taken while moving (SLAM and localization during runs). There:
+    - per-ray poses should come from a high-rate pose source: the planned firmware fused odometry at 100 Hz, not `/odom` at 17 Hz;
+    - this ties into the bandwidth ceiling (`02_firmware.md`).
+
+## Scan-matching plan (decided 2026-12-12/13)
+- **Start-pose homing:** at the start, record several stationary scans. On return, stop near the start, ICP-match the current stationary scan to the start scan, then drive the residual. Repeat if needed.
+  - This, not dead reckoning, is how the 3 cm / 15 deg tolerance is met.
+- **The same ICP is the automatic ground truth for the self-characterisation script** (`06_...`). It replaces the poster and tape.
+  - Expected: sub-degree rotation, and mm-level translation towards a wall.
+  - **Needs structure in several directions.** A featureless corridor can't fix position along the corridor.
+- Not built yet. **Validate it once against the 2026-12-13 poster/tape numbers before trusting it.**
