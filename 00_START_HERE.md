@@ -1,6 +1,6 @@
 # MBot Botlab (ROB 550, team 5 AM): development docs and insights
 
-**Load this folder at the start of every session** (`~/development_docs_and_insights`). It is the long-term memory of the project: what was built, what
+**Load this folder at the start of every session** (`~/development_docs_and_insights`). Then read `09_handoff.md` for where the last session left off. It is the long-term memory of the project: what was built, what
 was measured, what was decided and why, and what bit us. Chat context is lost between sessions; this folder isn't.
 
 Last full update: 2026-12-13 (after the IMU/drive characterisation session).
@@ -38,6 +38,7 @@ Last full update: 2026-12-13 (after the IMU/drive characterisation session).
 | `06_competition_plan.md` | Events and tolerances, critical path, the self-characterisation script plan |
 | `07_data_tools_branches.md` | Where every piece of data and every script is, per branch; firmware images |
 | `08_key_learnings.md` | Gotchas and lessons, collected across all checkpoints |
+| `09_handoff.md` | **Latest session handoff:** state right now, next physical steps, next work, open questions |
 | `10_decision_log.md` | Dated decisions with their reasons |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
