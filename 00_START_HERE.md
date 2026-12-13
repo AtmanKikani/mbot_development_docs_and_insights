@@ -23,7 +23,7 @@ Last full update: 2026-12-13 (after the IMU/drive characterisation session).
    - To add a new detailed doc, add a line to the script.
 3. Mark anything unverified as such. Date everything. Prefer "measured on 2026-12-13 at 9.8 V" over "about".
 4. If this folder and the code disagree, trust git and the data, then fix the doc.
-5. **This folder is a git repo** (private GitHub repo `AtmanKikani/mbot_development_docs_and_insights`, once created).
+5. **This folder is a git repo** (private GitHub repo `AtmanKikani/mbot_development_docs_and_insights`, created 2026-12-13).
    - After updating: `./sync_sources.sh`, then `git add -A`, then commit.
    - Push only when Atman asks, like the other repos.
 
