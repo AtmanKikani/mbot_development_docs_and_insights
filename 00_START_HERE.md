@@ -3,7 +3,7 @@
 **Load this folder at the start of every session** (`~/development_docs_and_insights`). Then read `09_handoff.md` for where the last session left off. It is the long-term memory of the project: what was built, what
 was measured, what was decided and why, and what bit us. Chat context is lost between sessions; this folder isn't.
 
-Last full update: 2026-12-13 (after the IMU/drive characterisation session).
+Last full update: 2026-12-13 evening (heading filter and wheel desaturation firmware written; Event 1 path announced).
 
 ## How to work with the owner (Atman); from `sources/agent_prompt.md`
 - Explain **why**, not just what. End every task with **"Key learning takeaways"** (3-6 bullets).
@@ -47,10 +47,12 @@ Last full update: 2026-12-13 (after the IMU/drive characterisation session).
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
 | Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Live SLAM tested; localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit written and sim-tested, **uncommitted on labs `atman`**, not run on the robot. Obstacle grid, A*, Theta*, frontier explorer: TODO |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit written and sim-tested, **uncommitted on labs `atman`**, not run on the robot. Obstacle grid, A*, Theta*, frontier explorer: TODO (most competition points depend on these) |
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
-| IMU / drive characterisation | Done 2026-12-13 (`03_...`, `MOTOR_MODEL.md`). Compass dropped; 2-state Kalman filter planned |
-| Firmware on `atman` | `2d6a65b` (1 ahead of origin, not pushed) + **uncommitted `/motor_pwm` publisher** (image `~/fw_backup/mbot_classic_ros_pwm_20261213.uf2`) |
+| IMU / drive characterisation | Done 2026-12-13 (`03_...`, `MOTOR_MODEL.md`). Compass dropped. Further characterisation cut to a short automated high-speed run |
+| Heading filter + wheel desat | **Written 2026-12-13, uncommitted on firmware `atman`**, replayed on the recorded data and host-tested; not yet run on the robot |
+| Event 1 | Path announced 2026-12-13: 7.32 m, 7 turns, net CCW; 0.15 m/s average is enough (`06_...`) |
+| Firmware on `atman` | `2d6a65b` (1 ahead of origin, not pushed) + **uncommitted** `/motor_pwm` (bug fixed), heading filter, desat. Image `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2`. **The old `..._pwm_20261213.uf2` is broken** |
 | Robot currently flashed with | the magnetometer test build (`mbot_classic_ros_mag_rv_20261213.uf2`) until Atman reflashes |
 | Forklift | Teammate writes the forklift motor/servo code only; 3D prints not yet mounted (will add mass) |
 

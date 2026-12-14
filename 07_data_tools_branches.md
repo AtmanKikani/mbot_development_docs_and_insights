@@ -6,6 +6,8 @@
 | `~/mbot_firmware_ros/Checkpoint 1/` | CP1 benchmarks (1.1, 1.3, 1.4), submission |
 | `~/mbot_ros_labs/Checkpoint 2/` | CP2 maps, MCL timing, live SLAM run (`live/cp1_maze_slam6/submission_bag`, 5.4 MB compact bag; the full 1.6 GB bag is only on Google Drive) |
 | `~/mbot_ros_labs/Checkpoint 3/` | CP3 README (pure pursuit sim results) |
+| `~/mbot_ros_labs/Competition/event1_path_announced_20261213.png` | Event 1 path from the class announcement (copy of the image Atman saved in `~/Downloads`) |
+| `~/mbot_ros_labs/Competition/fw_checks/` | Output of `fw_drive_check.py` (one folder per run, CSV) |
 | `~/mbot_ros_labs/Competition/imu_cal/` | 2026-12-13 IMU/odometry/drive characterisation sessions (131 MB with bags). Index and conclusions in its `README.md` |
 | `~/mbot_wheel_model/results*/` | Wheel-PID bug investigation (Nov 2026) |
 
@@ -28,12 +30,22 @@
 
 Usage is in that branch's `scripts/README.md`.
 
+**Untracked in `~/mbot_ros_labs/src/scripts/` (belongs on `characterisation-testing`; commit when asked):**
+- `fw_drive_check.py`: non-interactive robot check of the 2026-12-13 firmware.
+  - It does a still window, one ramped straight (default 0.8 m/s, 2 m), then another still window.
+  - It prints the heading drift while still, the gyro bias, the desat factor k, the lateral error, the yaw rate, and the PWM.
+  - `--dist 0` only listens and never moves the robot.
+
+**Firmware host tests (`~/mbot_firmware_ros/tests/host/`, on firmware `atman`, uncommitted):**
+- `build_host_test.sh`: `wheel_pid` and `wheel_desat` unit tests.
+- `heading_filter_replay.py`: the firmware heading filter replayed against the `imu_cal` sessions.
+
 **`~/mbot_wheel_model/`:** wheel speed-loop simulator, `robot_step_test.py`, `compare_robot.py`, host test for `wheel_pid`.
 
 ## Git branches (verified 2026-12-13)
 | Repo | Branch | Head | Contents |
 |---|---|---|---|
-| firmware | `atman` | `2d6a65b` | CP1 fixes, wheel_pid, `MOTOR_MODEL.md`. **1 commit ahead of `origin/atman` (`aa7a72e`); not pushed. Uncommitted: `/motor_pwm` publisher and a `MOTOR_MODEL.md` update** |
+| firmware | `atman` | `2d6a65b` | CP1 fixes, wheel_pid, `MOTOR_MODEL.md`. **1 commit ahead of `origin/atman` (`aa7a72e`); not pushed. Uncommitted: `/motor_pwm` publisher (fixed), heading filter, wheel desat, host tests, `MOTOR_MODEL.md` updates.** The `/motor_pwm` part alone is saved as `~/fw_backup/motor_pwm_uncommitted_20261213.patch` (before the `&node` fix) |
 | firmware | `characterisation-testing` | `77b1baf` | magnetometer streams (`/imu_mag`, `/imu_rv`), `MOTOR_MODEL.md`. Local only |
 | firmware | `main` / `fix/wheel-pid-saturation` | `aa7a72e` | `main` = `origin/main`; the fix branch is fully merged |
 | labs | `atman` | `a58273d` | CP1 + CP2 code (pushed to `origin/atman`). **Uncommitted: CP3 pure pursuit** (`mbot_nav`) |
@@ -43,7 +55,8 @@ Usage is in that branch's `scripts/README.md`.
 ## Firmware images (`~/fw_backup/`)
 | Image | What |
 |---|---|
-| `mbot_classic_ros_pwm_20261213.uf2` | **atman + `/motor_pwm`, no magnetometer.** Recommended next flash |
+| `mbot_classic_ros_hf_desat_20261213.uf2` | **atman + `/motor_pwm` (fixed) + heading filter on `/odom` + wheel desaturation, no magnetometer. Recommended next flash** (built 2026-12-13 19:46, not yet run on the robot) |
+| `mbot_classic_ros_pwm_20261213.uf2` | **Broken, don't flash:** `/motor_pwm` publisher init passed `&node` and would most likely halt at micro-ROS init |
 | `mbot_classic_ros_pre_mag_build20261110.uf2` | atman as of CP1 (no magnetometer, no PWM topic). Known-good fallback |
 | `mbot_classic_ros_mag_rv_20261213.uf2` | magnetometer plus `/imu_rv`. Recorded the 2026-12-13 data. **Currently flashed** |
 | `mbot_classic_ros_mag_lean_20261213.uf2` | magnetometer without `/imu_rv` |

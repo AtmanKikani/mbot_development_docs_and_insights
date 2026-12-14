@@ -4,6 +4,11 @@
 - `src/mbot_classic_ros.c` holds the 100 Hz control loop (`mbot_loop`, a hardware timer) and the publish timer (`mbot_publish_state`, nominally 120 Hz).
 - `src/mbot_odometry.c` does odometry and gyrodometry. `src/mbot_ros_comms.c/.h` holds publishers, subscribers and messages.
 - `src/mbot_controller.c` and `src/wheel_pid.c` are the wheel speed controllers. `mbot/src/imu/imu.c` drives the BHI160.
+- **New 2026-12-13 (uncommitted on `atman`, not yet run on the robot):**
+  - `src/heading_filter.c/.h`: gyro heading with a Kalman-estimated bias (design and replay results in `03_...`).
+  - `src/wheel_desat.c/.h`: scales both wheel targets together when one is above its top speed (`sources/firmware_MOTOR_MODEL.md`).
+  - Both are pure C with no Pico dependencies, tested on the Pi: `tests/host/build_host_test.sh` and `tests/host/heading_filter_replay.py`.
+  - Compile flags in `src/mbot_classic_ros.h`: `MBOT_ODOM_FUSED_HEADING` (1: `/odom` heading from the filter; 0: wheels, as before) and `MBOT_WHEEL_DESAT` (1).
 - Robot-specific radii: `include/config/mbot_classic_config.h`.
 - Calibration (feedforward slope/intercept per wheel and direction) and PID gains live in **FRAM** on the board, set by the calibration program and `ros2 param set`.
 - Live gains (2026-12-12): kp 0.6, ki 0, kd 0.01, tf 0.1, `control_mode` 2 (FF + PID).
@@ -18,6 +23,11 @@
   - `/odom` and `/gyrodom` every 4th tick;
   - `/battery_adc` every 25th tick;
   - **new, uncommitted:** `/motor_pwm` every 2nd tick (`mbot_interfaces/MotorPWM`, applied duty after the low-pass, raw driver sign, behind `MBOT_PUBLISH_MOTOR_PWM`).
+- **Diagnostics in spare fields (2026-12-13 build, no extra messages):**
+  - `/motor_vel` `velocity[2]`: desaturation factor k (1 = not limited). Not when built with `MBOT_DEBUG_PID`.
+  - `/gyrodom` `twist.linear.z`: heading-filter gyro bias, rad/s.
+  - `/odom` `twist.angular.z` is now the filtered gyro rate (was the wheel yaw rate). `/gyrodom` is unchanged: the raw gyro integral, kept as a baseline.
+  - `/reset_odometry` also resets the filter heading; the learnt bias is kept.
 - **Subscribed:** `/cmd_vel`, `/motor_vel_cmd`, `/motor_pwm_cmd`.
 - **Services:** `/reset_odometry`, `/lidar_power`.
 - **Publisher limit:** `RMW_UXRCE_MAX_PUBLISHERS` 10. With `/motor_pwm`, 8 are used.
@@ -62,11 +72,11 @@ cd ~/mbot_firmware_ros/build && cmake .. && make          # builds mbot_classic_
 sudo mbot-upload-firmware flash <image.uf2>               # Atman runs this
 ```
 - Images are kept in `~/fw_backup/` (list in `07_data_tools_branches.md`).
+- **Read the compiler warnings.** On 2026-12-13 a warning ("incompatible pointer type") showed that the `/motor_pwm` publisher passed `&node` instead of `node`; that image would most likely have halted at micro-ROS init.
 - After flashing, check `ros2 topic echo --once /encoders`: `delta_time` should be about 10000.
 
 ## Open firmware work (priority order)
-1. **Wheel-target desaturation:** if either wheel needs |pwm| > 1, scale both targets by the same factor, keeping curvature.
-2. **Two-state Kalman filter:** heading plus gyro bias, with a zero-velocity update; publish the fused heading on `/odom`. Design in `03_...`.
-3. **Per-direction gyro scale** (CCW 1.00425, CW 1.00201, to be re-measured per robot).
-4. **Bundle messages** to lift the publish-rate ceiling.
+1. **Done 2026-12-13, to verify on the robot:** wheel-target desaturation, the heading filter (with per-direction gyro scale), and the fused heading on `/odom`. Image `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2`.
+2. **Measure** the top speed against voltage and the backward top speed (desat model constants), and the motor step response (decides whether to shorten the 0.2 s PWM low-pass).
+3. **Bundle messages** to lift the publish-rate ceiling.
 5. **Optional:** gyro range 500 deg/s so a bump can't clip it.

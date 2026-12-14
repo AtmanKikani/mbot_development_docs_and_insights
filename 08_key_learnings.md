@@ -43,7 +43,14 @@ Add new ones at the end of the right section, dated.
 - **Track direction meets hardware asymmetry:** on a CCW loop the weaker right wheel is always on the outside of the turn.
 - **Pure pursuit cuts corners by about the lookahead's effect.** In narrow mazes use a smaller L or a lower speed.
 
+## Sensor fusion
+- **Check each sensor's error per unit of motion before deciding the weights.** On this robot the gyro beats the wheels both turning (0.31 vs 0.55 deg/turn) and on straights (0.014 vs 0.58 deg/m). A wheel yaw update would have pulled the bias the wrong way, because systematic wheel yaw error (about 2 mrad/s while curving) is bigger than the gyro bias (0.1-0.6 mrad/s).
+- **Stops are the best bias measurement:** a 2 s stop pins the bias to about 0.15 mrad/s, while 10 s of driving with wheel comparison gives about 1.7 mrad/s.
+- **Replay firmware C code on recorded data** by compiling it into a shared library (ctypes). It tests the exact code, with no "Python model vs firmware" gap.
+- **Fit scales on the data path you'll use.** The Pi-side `/imu` saw half the samples and gave different per-direction scales from the firmware-integrated gyro.
+
 ## Process
+- **Read compiler warnings on firmware builds.** "Incompatible pointer type" on 2026-12-13 was a real bug (`&node` for `node`) that would have halted boot.
 - Characterise at the level the controller works at: closed-loop wheel response, not motor physics. Make it a rerunnable script, because mass, battery and robot all change the numbers.
 - Keep experiments on `characterisation-testing` so they can't leak into competition builds.
 - Correct data where it's stored and record the correction (`meta.json`, notes).

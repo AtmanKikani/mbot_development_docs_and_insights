@@ -28,8 +28,8 @@
 1. **Per-wheel speed limit, not per-axis:** |vx ± B*wz| <= v_wheel_max(V_batt).
    - At 9.8 V: L 0.65, R 0.62 m/s.
    - **Above that, the weaker right wheel saturates, and the robot veers right at about 11 deg/s** (2 m at 0.8 m/s: 70-90 cm and 28-45 deg off).
-   - **Until firmware desaturation exists, keep commands under about 0.55 m/s.**
-2. **Counter-clockwise track:** the speed event is a **CCW rectangular loop**. In CCW turns **the right wheel is on the outside and is the weaker one**, so the corner speed limit is v + B*w <= v_R_max.
+   - **Until firmware desaturation is verified on the robot, keep commands under about 0.55 m/s.** It's written (2026-12-13): it scales both wheels and keeps the curvature.
+2. **Event 1 path (announced 2026-12-13, `06_...`):** a 24 ft (7.32 m) loop, **net CCW** with a notch: 5 left turns and 2 right turns, all 90 deg. In left (CCW) turns **the right wheel is on the outside and is the weaker one**, so the corner speed limit is v + B*w <= v_R_max.
    - The gyro under-reads most in CCW (-0.42%).
 3. **Braking:** 3 m/s^2 from 0.6 m/s is slip-free (verified). Untested: from top speed, a velocity step to 0 (full reverse PWM), and with forklift mass.
 4. **Latency:**
@@ -38,8 +38,16 @@
    - **start the stop ahead of time.** At 1 m/s^2 the overshoot is 1-2 cm.
 5. **Unsaturated drift:** the robot curves right about 1.4 deg/m open loop; feedback on the pose corrects it.
 
+## Two modes, one controller (decided 2026-12-13)
+- **Precise mode** (SLAM, exploration, localisation, Event 1 accuracy run): low speed and gentle acceleration, so the wheels never saturate and odometry stays clean.
+- **Race mode** (Event 1 speed run): the same regulated pure pursuit with a speed profile at the measured envelope.
+  - v <= v_wheel_max / (1 + B*|kappa|);
+  - braking before corners, starting early to allow for latency.
+- **The firmware desaturation is only a safety net** under both. If the profile stays inside the envelope, it never fires.
+
 ## Speed run strategy notes
 - Score: ≤ 50 s earns full points. The robot must end within 20 cm and 45 deg.
+- **The path is 7.32 m, so 50 s needs only 0.15 m/s on average** (announced map, 2026-12-13). Top speed isn't the problem; corner handling and the stop accuracy are.
 - Ingredients:
   - RPP with a speed profile from the limits above;
   - desaturation in firmware;

@@ -37,19 +37,38 @@ Data: `~/mbot_ros_labs/Competition/imu_cal/` (`sources/imu_cal_data_README.md`).
   - the local field is about 158 uT (3x Earth's) near steel cabinets.
 - Indoors with other robots around, a compass adds error instead of removing it.
 
-## Fusion design (decided 2026-12-13, not implemented yet)
-**Two-state Kalman filter in the firmware, at 100 Hz.**
-- **State:** heading theta and gyro bias b.
-- **Predict:** theta += (gz - b) * s_dir * dt, with s_dir the per-direction gyro scale.
-- **Update:** with the wheel yaw rate (or its increment). A slow, steady disagreement is blamed on the bias; a sudden one means slip, so trust the gyro.
-- **Zero-velocity update:** when both wheel speeds are 0, gz itself measures b. This is the strongest bias correction, and the robot stops often.
-- **Position:** wheel distance along the fused heading. Distance scale per robot from calibration.
+## Fusion design (implemented 2026-12-13 in `src/heading_filter.c`; replayed, not yet run on the robot)
+**Two-state Kalman filter in the firmware, at 100 Hz: heading theta and gyro bias b.**
+- **While moving:** theta += s_dir * (gz - b) * dt.
+  - s_dir is the per-direction scale from the **firmware-integrated** gyro (`/gyrodom` spins): **CCW 1.00409, CW 1.00259**.
+  - The 1.00425 / 1.00201 quoted above came from the Pi-side `/imu`, which got only about half the samples.
+- **At a stop** (both encoders 0 ticks for 0.25 s and |gz - b| < 0.02 rad/s):
+  - zero-velocity update: gz measures b (Kalman update, R = ARW^2/dt);
+  - the heading is held;
+  - the heading-bias covariance also corrects the heading for the bias error accumulated while driving.
+- **Noise values:**
+  - ARW 2.59e-4 rad/sqrt(s);
+  - bias random walk 3.9e-5 rad/s/sqrt(s), i.e. 0.3 mrad/s per minute. That's faster than the Allan bias instability, because the bias moved -0.11 to -0.59 mrad/s between trials. The bias estimate then averages over about 7 s of stillness.
+  - Scale residual 4.7e-6 rad^2 per rad turned (variance only).
+- **Position:** wheel distance along the mid-step filtered heading.
+- **The wheel yaw-rate update was dropped** (the 2026-12-12 plan had it).
+  - The wheels are noisier than the gyro on spins (0.55 vs 0.31 deg/turn) and on straights (0.58 vs 0.014 deg/m).
+  - Their systematic yaw error while curving (about 0.4 deg/m, i.e. about 2 mrad/s at 0.3 m/s) is larger than the gyro bias itself, so the update would pull the bias the wrong way.
+  - Estimated information: 10 s of driving pins the bias only to about 1.7 mrad/s, against about 0.15 mrad/s from a 2 s stop.
+  - The earlier "about 50/50 on straights" expectation didn't survive the numbers.
 
-**Starting noise values (tune later):**
-- Q_theta = ARW^2 = 6.7e-8 rad^2/s;
-- Q_b about (4e-5 rad/s)^2 per 100 s;
-- wheel yaw noise 1.5e-3 rad per rad turned plus about 0.5 deg/m driven.
-- **Expected weighting:** about 75% gyro while turning, about 50/50 on straights.
+**Replay against the 2026-12-13 recordings** (`~/mbot_firmware_ros/tests/host/heading_filter_replay.py`, the same C code; results in `tests/host/README.md`):
+
+| Test | Raw gyro | Wheel odometry | Filter |
+|---|---|---|---|
+| 6 spins, error per turn (deg) | -1.27 +- 0.51 | 0.00 +- 0.55 | **-0.02 +- 0.05** (leave-one-out 0.07, max 0.11) |
+| Straight 0.3 m/s, heading error (deg) | -0.29 | +0.63 | **-0.05** |
+| Straight 0.6 m/s with a 3 m/s^2 stop | -0.86 | -1.03 | **-0.67** |
+| Static 300 s, heading drift (deg) | -3.90 | 0 | **0.000** |
+
+- The spin errors are within the poster reading accuracy, so the real limit is unknown below about 0.3 deg/turn.
+- Straight truth is +-0.8 deg.
+- A single shared scale leaves +-0.25 deg/turn of opposite CCW/CW errors, so keep the per-direction scale.
 
 **Not worth it:** full INS with the accelerometer (double-integrated noise and tilt give metres of error within seconds), the compass, or a larger state.
 
