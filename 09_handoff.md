@@ -70,7 +70,7 @@ Replace this note at the end of each session; git history keeps the old ones.
 ## Next development work (in order)
 1. **Done:** firmware committed. Optional: run `robot_characterise.py` once on this robot (about 10 min, `--straight 0` if there's no lane) to validate the tool against the 2026-12-13 manual numbers, before relying on it for other robots.
 2. **Regulated pure pursuit: robot-validated on the full Event 1 map** (2026-12-13): precise 44.5 s, 1-2 cm; race 15.4 s, about 1 cm, yaw open (`05_...`). Was: (2026-12-13, labs `atman`, uncommitted; `05_...` "as built"). **Next: the first robot run.** Use a half-size copy first (`event1_publisher -p scale:=0.5`, `mode:=precise`), then race mode at full size on the class copy. Tune `latency` from the stop error. Commit when Atman asks.
-3. Checkpoint 3 remainder: obstacle distance grid, A*, Theta*, frontier explorer. **This is where most points are.**
+3. **Checkpoint 3 + exploration: plan written, awaiting Atman's decisions** (`11_cp3_navigation_exploration_plan.md` section 7). Includes the replan-stutter bug between `navigation_node` and the regulated pure pursuit. **This is where most points are** (Event 2 = 500).
 4. ICP stationary scan matching for homing (the 3 cm stops).
 5. Short automated high-speed characterisation:
    - top speed against voltage and backward;

@@ -40,6 +40,7 @@ Last full update: 2026-12-13 evening (heading filter and wheel desaturation firm
 | `08_key_learnings.md` | Gotchas and lessons, collected across all checkpoints |
 | `09_handoff.md` | **Latest session handoff:** state right now, next physical steps, next work, open questions |
 | `10_decision_log.md` | Dated decisions with their reasons |
+| `11_cp3_navigation_exploration_plan.md` | CP3 + Event 2 navigation plan: what scores, alternatives per component, two-tier simulator, benchmark levels L0-L4, phases, open decisions (2026-12-13) |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
 ## State on 2026-12-13 (check `git status` before trusting)
