@@ -33,8 +33,8 @@ Replace this note at the end of each session; git history keeps the old ones.
 | Still check rerun (20:01) | passed: -0.002 / 0.000 deg; bias -0.34 vs raw -0.33 mrad/s |
 | **Drive check: PASSED** (20:03, `fw_checks/20261213_200324_v0.8_d2`) | 0.8 m/s commanded: k 0.764 (0.766 predicted), wheels L 0.602 / R 0.602 m/s, heading -0.66 deg and lateral -1.6 cm over 2 m by odometry (before: 28-45 deg, 70-90 cm). Right wheel at duty 0.95 steady, briefly saturated while accelerating |
 | **Don't flash** | `mbot_classic_ros_pwm_20261213.uf2` (would most likely halt at micro-ROS init) |
-| Firmware repo `atman` | **`9089377`, 4 commits ahead of origin, not pushed:** `/motor_pwm`; filter and desat (the verified image); per-robot profiles and `tools/characterisation/`. `characterisation_strategy.md` at the repo root |
-| Labs repo `atman` | `a58273d` = origin. **Uncommitted:** regulated pure pursuit (on top of CP3 pure pursuit, whose diff is saved in `Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`), `event1_publisher`, `controller_sim` |
+| Firmware repo `atman` | **`9089377`, pushed 2026-12-13:** `/motor_pwm`; filter and desat (the verified image); per-robot profiles and `tools/characterisation/`. `characterisation_strategy.md` at the repo root |
+| Labs repo `atman` | **`a62e415`, pushed 2026-12-13:** regulated pure pursuit, `event1_publisher`, `controller_sim` (the pre-regulation CP3 diff is kept in `Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`) |
 | `characterisation-testing` branches | firmware `77b1baf`, labs `b425a2c`: local only, not pushed |
 | Battery | about 9.75 V at the last drive: charge first |
 
@@ -85,7 +85,6 @@ Replace this note at the end of each session; git history keeps the old ones.
 - Do cones or walls carry penalties if clipped?
 - Carried over from last session:
   - the deskew "sampling more" question;
-  - whether to push firmware `atman` and the `characterisation-testing` branches;
   - `gh auth logout`.
 
 ## Watch out for (details in `08_key_learnings.md`)

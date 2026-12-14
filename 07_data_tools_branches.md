@@ -47,10 +47,10 @@ Usage is in that branch's `scripts/README.md`.
 ## Git branches (verified 2026-12-13)
 | Repo | Branch | Head | Contents |
 |---|---|---|---|
-| firmware | `atman` | `9089377` | Adds, on top of `2d6a65b`: `e90fba8` `/motor_pwm`; `876a12d` heading filter and desat (the verified image); `9089377` per-robot profiles and the characterisation tools. **4 commits ahead of `origin/atman`; not pushed** |
+| firmware | `atman` | `9089377` | Adds, on top of `2d6a65b`: `e90fba8` `/motor_pwm`; `876a12d` heading filter and desat (the verified image); `9089377` per-robot profiles and the characterisation tools. **Pushed 2026-12-13** |
 | firmware | `characterisation-testing` | `77b1baf` | magnetometer streams (`/imu_mag`, `/imu_rv`), `MOTOR_MODEL.md`. Local only |
 | firmware | `main` / `fix/wheel-pid-saturation` | `aa7a72e` | `main` = `origin/main`; the fix branch is fully merged |
-| labs | `atman` | `a58273d` | CP1 + CP2 code (pushed to `origin/atman`). **Uncommitted: regulated pure pursuit, `event1_publisher`, `controller_sim`** (`mbot_nav`) |
+| labs | `atman` | `a62e415` | CP1 + CP2 + regulated pure pursuit (`mode:=precise|race`), `event1_publisher`, `controller_sim`. **Pushed 2026-12-13** |
 | labs | `characterisation-testing` | `b425a2c` | the four characterisation scripts. Local only |
 | labs | `main` | `08f4759` | `origin/main` (CP1) |
 
@@ -66,3 +66,5 @@ Usage is in that branch's `scripts/README.md`.
 | `mbot_classic_ros_debug_old_956807e.uf2` | old controller plus PID debug output |
 
 Flash with: `sudo mbot-upload-firmware flash ~/fw_backup/<image>`.
+
+**2026-12-13 late:** both `characterisation-testing` branches (labs `b425a2c`, firmware `77b1baf`) pushed to origin as new branches. Firmware `fix/wheel-pid-saturation` is identical to `main` (`aa7a72e`); not pushed.
