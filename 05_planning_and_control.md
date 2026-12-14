@@ -116,3 +116,13 @@ Then the existing slew limits apply.
 - **Sim vs robot at the stop:** the sim overshoots by 2-3 cm, but the real robot crept in at the 0.04 m/s minimum for about 1 s. The real wheels brake faster than the sim's 0.1 s lag model. The sim is pessimistic about stopping; that's fine for safety, but don't tune `latency` from it.
 - **Change:** race `goal_threshold` 0.03 -> 0.015 and `heading_threshold` 0.05 -> 0.02. Costs about 0.2 s.
 - Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2130_race_v0.5_full_scale.log`.
+
+### Full-speed race run (2026-12-13 ~21:40, full-scale map, `mode:=race`, tolerances 1.5 cm / 0.02 rad)
+- **15.4 s** (sim 15.0-15.2 s). Peak 0.57 m/s on straights (right-wheel cap). Battery 9.36-9.57 V.
+- **End:** within about 1 cm by eye; odometry (0.1, 0.3) cm.
+- **Yaw is an open question:** odometry says -1.30 deg, raw gyro -4.72 deg, and by eye it looked about 5 deg CW.
+  - **Why the 5 deg is probably an eyeballing error:** if the true heading had been 3-4 deg off during the last 1.2 m leg, the robot would have ended 5-8 cm sideways, not within 1 cm.
+  - **Why that's not settled:** the precise run (in-place turns) looked fine by eye; race turns are taken while moving.
+  - **Settle it with lidar:** a stationary scan at the start and at the end, matched with `scan_match.py`. Event 1 allows 45 deg, so this is low priority.
+- **Event 1 status: well inside the scoring** (50 s, 20 cm, 45 deg) in both modes. Further race tuning has no scoring value unless there's a speed ranking.
+- Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2140_race_full_speed_full_scale.log`.
