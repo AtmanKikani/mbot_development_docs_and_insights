@@ -42,7 +42,12 @@ Most points depend on SLAM, exploration and localisation, so characterisation is
 6. **Camera calibration, AprilTags, docking.**
 7. **Start-pose homing** integrated into the event runs.
 
-## Self-characterisation script (planned, not written; **deprioritised 2026-12-13**, see the critical path)
+## Self-characterisation script: **written 2026-12-13** (firmware `tools/characterisation/robot_characterise.py`, guide `sources/firmware_characterisation_strategy.md`)
+- Spins with lidar scan matching as truth, an open-loop duty sweep for top speed, and an optional straight.
+- `--apply` writes the robot profile.
+- Not yet run on the robot.
+
+The original plan follows for reference.
 **Goal:** one command, about 5-10 min, **no manual measurement**. Rerunnable per robot and per mass configuration. Output: `robot_<hostname>_<config>.yaml` for the filter and controller.
 
 **What it measures:**

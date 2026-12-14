@@ -33,8 +33,8 @@ Replace this note at the end of each session; git history keeps the old ones.
 | Still check rerun (20:01) | passed: -0.002 / 0.000 deg; bias -0.34 vs raw -0.33 mrad/s |
 | **Drive check: PASSED** (20:03, `fw_checks/20261213_200324_v0.8_d2`) | 0.8 m/s commanded: k 0.764 (0.766 predicted), wheels L 0.602 / R 0.602 m/s, heading -0.66 deg and lateral -1.6 cm over 2 m by odometry (before: 28-45 deg, 70-90 cm). Right wheel at duty 0.95 steady, briefly saturated while accelerating |
 | **Don't flash** | `mbot_classic_ros_pwm_20261213.uf2` (would most likely halt at micro-ROS init) |
-| Firmware repo `atman` | `2d6a65b`, 1 ahead of origin, not pushed. **Uncommitted:** `/motor_pwm`, `heading_filter.*`, `wheel_desat.*`, odometry/loop/reset wiring, `CMakeLists.txt`, host tests, `MOTOR_MODEL.md`. Host tests pass |
-| Labs repo `atman` | `a58273d` = origin. **Uncommitted:** CP3 pure pursuit. **Untracked:** `scripts/fw_drive_check.py` (belongs on `characterisation-testing`) |
+| Firmware repo `atman` | **`9089377`, 4 commits ahead of origin, not pushed:** `/motor_pwm`; filter and desat (the verified image); per-robot profiles and `tools/characterisation/`. `characterisation_strategy.md` at the repo root |
+| Labs repo `atman` | `a58273d` = origin. **Uncommitted:** CP3 pure pursuit (regulated pure pursuit work starts on top of it). `fw_drive_check.py` moved to the firmware repo |
 | `characterisation-testing` branches | firmware `77b1baf`, labs `b425a2c`: local only, not pushed |
 | Battery | about 9.75 V at the last drive: charge first |
 
@@ -68,7 +68,7 @@ Replace this note at the end of each session; git history keeps the old ones.
 6. If anything looks wrong: rebuild with `MBOT_ODOM_FUSED_HEADING 0` or `MBOT_WHEEL_DESAT 0` in `src/mbot_classic_ros.h`. The fallback image is `mbot_classic_ros_pre_mag_build20261110.uf2`.
 
 ## Next development work (in order)
-1. After the robot checks pass, commit the firmware on `atman` (ask first). Possibly as two commits: `/motor_pwm`, then filter plus desat.
+1. **Done:** firmware committed. Optional: run `robot_characterise.py` once on this robot (about 10 min, `--straight 0` if there's no lane) to validate the tool against the 2026-12-13 manual numbers, before relying on it for other robots.
 2. **Regulated pure pursuit**, precise and race modes (`05_...`); first robot test of pure pursuit. Practise on the Event 1 copy in class.
 3. Checkpoint 3 remainder: obstacle distance grid, A*, Theta*, frontier explorer. **This is where most points are.**
 4. ICP stationary scan matching for homing (the 3 cm stops).

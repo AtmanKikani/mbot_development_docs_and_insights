@@ -9,7 +9,7 @@
   - `src/wheel_desat.c/.h`: scales both wheel targets together when one is above its top speed (`sources/firmware_MOTOR_MODEL.md`).
   - Both are pure C with no Pico dependencies, tested on the Pi: `tests/host/build_host_test.sh` and `tests/host/heading_filter_replay.py`.
   - Compile flags in `src/mbot_classic_ros.h`: `MBOT_ODOM_FUSED_HEADING` (1: `/odom` heading from the filter; 0: wheels, as before) and `MBOT_WHEEL_DESAT` (1).
-- Robot-specific radii: `include/config/mbot_classic_config.h`.
+- **Per-robot constants** (radii, gyro scale, wheel top-speed model): `include/config/robots/<hostname>.h`, picked by CMake from the hostname (since 2026-12-13, commit `9089377`). Defaults are in `include/config/mbot_classic_config.h`, `src/heading_filter.c` and `src/wheel_desat.c`. Measure them with `tools/characterisation/robot_characterise.py`; see `sources/firmware_characterisation_strategy.md`.
 - Calibration (feedforward slope/intercept per wheel and direction) and PID gains live in **FRAM** on the board, set by the calibration program and `ros2 param set`.
 - Live gains (2026-12-12): kp 0.6, ki 0, kd 0.01, tf 0.1, `control_mode` 2 (FF + PID).
 - Command to wheel: see `sources/firmware_MOTOR_MODEL.md`.

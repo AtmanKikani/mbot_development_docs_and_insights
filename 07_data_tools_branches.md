@@ -30,13 +30,15 @@
 
 Usage is in that branch's `scripts/README.md`.
 
-**Untracked in `~/mbot_ros_labs/src/scripts/` (belongs on `characterisation-testing`; commit when asked):**
+**Firmware repo `tools/characterisation/` (on `atman`, commit `9089377`; moved there so teammates who clone the firmware have them):**
+- `robot_characterise.py`: automated per-robot characterisation, about 10 min. It writes `include/config/robots/<host>.h` with `--apply`; runs are saved in `~/mbot_characterisation/`.
+- `scan_match.py`: point-to-line ICP on stationary scans (truth for characterisation; reusable for homing).
 - `fw_drive_check.py`: non-interactive robot check of the 2026-12-13 firmware.
   - It does a still window, one ramped straight (default 0.8 m/s, 2 m), then another still window.
   - It prints the heading drift while still, the gyro bias, the desat factor k, the lateral error, the yaw rate, and the PWM.
   - `--dist 0` only listens and never moves the robot.
 
-**Firmware host tests (`~/mbot_firmware_ros/tests/host/`, on firmware `atman`, uncommitted):**
+**Firmware host tests (`~/mbot_firmware_ros/tests/host/`, on firmware `atman`, committed in `876a12d`):**
 - `build_host_test.sh`: `wheel_pid` and `wheel_desat` unit tests.
 - `heading_filter_replay.py`: the firmware heading filter replayed against the `imu_cal` sessions.
 
@@ -45,7 +47,7 @@ Usage is in that branch's `scripts/README.md`.
 ## Git branches (verified 2026-12-13)
 | Repo | Branch | Head | Contents |
 |---|---|---|---|
-| firmware | `atman` | `2d6a65b` | CP1 fixes, wheel_pid, `MOTOR_MODEL.md`. **1 commit ahead of `origin/atman` (`aa7a72e`); not pushed. Uncommitted: `/motor_pwm` publisher (fixed), heading filter, wheel desat, host tests, `MOTOR_MODEL.md` updates.** The `/motor_pwm` part alone is saved as `~/fw_backup/motor_pwm_uncommitted_20261213.patch` (before the `&node` fix) |
+| firmware | `atman` | `9089377` | Adds, on top of `2d6a65b`: `e90fba8` `/motor_pwm`; `876a12d` heading filter and desat (the verified image); `9089377` per-robot profiles and the characterisation tools. **4 commits ahead of `origin/atman`; not pushed** |
 | firmware | `characterisation-testing` | `77b1baf` | magnetometer streams (`/imu_mag`, `/imu_rv`), `MOTOR_MODEL.md`. Local only |
 | firmware | `main` / `fix/wheel-pid-saturation` | `aa7a72e` | `main` = `origin/main`; the fix branch is fully merged |
 | labs | `atman` | `a58273d` | CP1 + CP2 code (pushed to `origin/atman`). **Uncommitted: CP3 pure pursuit** (`mbot_nav`) |

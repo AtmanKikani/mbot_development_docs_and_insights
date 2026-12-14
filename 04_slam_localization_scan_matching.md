@@ -40,3 +40,14 @@
   - Expected: sub-degree rotation, and mm-level translation towards a wall.
   - **Needs structure in several directions.** A featureless corridor can't fix position along the corridor.
 - Not built yet. **Validate it once against the 2026-12-13 poster/tape numbers before trusting it.**
+
+## Lidar angle increment (found 2026-12-13, unverified which is physical)
+- `sllidar_ros2` reports 1080 rays with `angle_increment` = 2pi/1079, so the reported angles span 360.33 deg; the first and last rays both claim -pi/+pi.
+- If the real spacing is 2pi/1080, every bearing is stretched by 0.093% about `angle_min`. That's 0.17 deg at the far end, about 9 mm at 3 m.
+- **Harmless for the characterisation** (it only measures leftover angles of a few degrees). **Worth checking for SLAM and homing:** compare the ICP residual with both increments on real stationary pairs.
+- The sign convention was checked on the CP2 bag: scan-match rotation and odometry yaw had the same sign in 11 of 11 turns.
+
+## Scan matching module (2026-12-13)
+- `~/mbot_firmware_ros/tools/characterisation/scan_match.py`: point-to-line ICP with Huber weights, tightening gates, and an optional coarse rotation search.
+- Between independent stationary clouds from the CP2 bag: 0.002 deg / 0.2 mm with the same ray sampling; at most 0.06 deg / 0.7 mm with different sampling.
+- Intended for start-pose homing too (stationary scans only).

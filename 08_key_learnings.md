@@ -49,6 +49,8 @@ Add new ones at the end of the right section, dated.
 - **Replay firmware C code on recorded data** by compiling it into a shared library (ctypes). It tests the exact code, with no "Python model vs firmware" gap.
 - **Fit scales on the data path you'll use.** The Pi-side `/imu` saw half the samples and gave different per-direction scales from the firmware-integrated gyro.
 
+- **A synthetic test must model the sensor, not the maths.** Rolling a scan array by whole turns' worth of rays looked like a rotation, but the driver's increment (2pi/1079 over 1080 rays) made each full turn add 0.33 deg. The analysis was right; the test was wrong. Real sensors repeat after a full turn.
+
 ## Process
 - **Read compiler warnings on firmware builds.** "Incompatible pointer type" on 2026-12-13 was a real bug (`&node` for `node`) that would have halted boot.
 - Characterise at the level the controller works at: closed-loop wheel response, not motor physics. Make it a rerunnable script, because mass, battery and robot all change the numbers.
