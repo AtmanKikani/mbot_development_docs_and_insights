@@ -105,3 +105,14 @@ Then the existing slew limits apply.
 - Odometry end pose (0.001, -0.005) m, 0.0 deg. **Physical end error by eye: about 1-2 cm, yaw negligible.** Not measured: the robot was moved first.
 - Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2115_precise_full_scale.log`.
 - Before the run the firmware had stopped silently (USB up, no topics, no debug output). A reset fixed it; cause unknown. A debug-console capture to `Competition/fw_checks/debug_console_20261213.log` is running to catch it if it happens again.
+
+### First race-mode run (2026-12-13 ~21:30, full-scale map, `mode:=race -p max_linear_vel:=0.5`)
+- **15.9 s against 15.7 s simulated.** The wheel limits were what set the speed in every corner (`wheel_right` in the lefts, `wheel_left` in the rights), as designed. The user reported no wide corners or cone contact.
+- **End error:**
+  - by hand: about 2.6 cm short along the last leg, about 0 cross-track, about 5 deg CW (eyeballed);
+  - by odometry: 3.1 cm short, -2.96 deg.
+  - **Odometry matched the position within about 0.5 cm over the 7.3 m run.** The error was the race tolerances (3 cm, 2.9 deg): it stops at the first tick inside them.
+  - The remaining ~2 deg of yaw is unverified (eyeballed).
+- **Sim vs robot at the stop:** the sim overshoots by 2-3 cm, but the real robot crept in at the 0.04 m/s minimum for about 1 s. The real wheels brake faster than the sim's 0.1 s lag model. The sim is pessimistic about stopping; that's fine for safety, but don't tune `latency` from it.
+- **Change:** race `goal_threshold` 0.03 -> 0.015 and `heading_threshold` 0.05 -> 0.02. Costs about 0.2 s.
+- Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2130_race_v0.5_full_scale.log`.
