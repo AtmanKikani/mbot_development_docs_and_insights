@@ -126,3 +126,10 @@ Then the existing slew limits apply.
   - **Settle it with lidar:** a stationary scan at the start and at the end, matched with `scan_match.py`. Event 1 allows 45 deg, so this is low priority.
 - **Event 1 status: well inside the scoring** (50 s, 20 cm, 45 deg) in both modes. Further race tuning has no scoring value unless there's a speed ranking.
 - Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2140_race_full_speed_full_scale.log`.
+
+### Teammate handoff (2026-12-13)
+- `~/mbot_ros_labs/src/mbot_nav/CONTROLLER_HANDOFF.md` is a note for a teammate's agent (Event 3). It covers:
+  - controller use and gotchas: publish waypoints once per goal, forward only, idle `/cmd_vel` zeros, docking waypoints;
+  - the lidar-free quick characterisation (`--only still,topspeed --apply`, then flash and `fw_drive_check`);
+  - per-robot race limits as `-p` parameters, never changed defaults.
+- His agent should treat these docs as context, not as its own rules.
