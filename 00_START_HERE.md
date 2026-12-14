@@ -47,7 +47,7 @@ Last full update: 2026-12-13 evening (heading filter and wheel desaturation firm
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
 | Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Live SLAM tested; localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit written and sim-tested, **uncommitted on labs `atman`**, not run on the robot. Obstacle grid, A*, Theta*, frontier explorer: TODO (most competition points depend on these) |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit, now **regulated with precise and race modes** (2026-12-13), sim-tested with the measured drive model, **uncommitted on labs `atman`**, not run on the robot. Obstacle grid, A*, Theta*, frontier explorer: TODO (most competition points depend on these) |
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
 | IMU / drive characterisation | Done 2026-12-13 (`03_...`, `MOTOR_MODEL.md`). Compass dropped. Further characterisation cut to a short automated high-speed run |
 | Heading filter + wheel desat | **Written 2026-12-13, uncommitted on firmware `atman`**, replayed on the recorded data and host-tested; not yet run on the robot |

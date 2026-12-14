@@ -51,7 +51,11 @@ Add new ones at the end of the right section, dated.
 
 - **A synthetic test must model the sensor, not the maths.** Rolling a scan array by whole turns' worth of rays looked like a rotation, but the driver's increment (2pi/1079 over 1080 rays) made each full turn add 0.33 deg. The analysis was right; the test was wrong. Real sensors repeat after a full turn.
 
+- **Measure the lag before tuning against it.** The sim's guessed 0.2 s wheel lag made both modes overshoot the goal by 5-7 cm. The drive check log already held the answer (0.07 s), and with it the overshoot was 2 cm. Logs saved "just in case" pay off.
+- **Let the planner know what the safety net knows.** At low battery the firmware desaturation saved the path but ran 80% of the time. Feeding the same battery model into the controller's speed limits moved the work back to the planner, where it brakes early instead of scaling late.
+
 ## Process
+- **A ROS node started "just to check its parameters" is live on the robot network.** A test `controller_node` ran 10 minutes publishing zero `/cmd_vel` while the micro-ROS agent was up (2026-12-13; harmless, it was idle). For smoke tests use `ROS_DOMAIN_ID=77`, remap `/cmd_vel`, and wrap the command in `timeout`.
 - **Read compiler warnings on firmware builds.** "Incompatible pointer type" on 2026-12-13 was a real bug (`&node` for `node`) that would have halted boot.
 - Characterise at the level the controller works at: closed-loop wheel response, not motor physics. Make it a rerunnable script, because mass, battery and robot all change the numbers.
 - Keep experiments on `characterisation-testing` so they can't leak into competition builds.

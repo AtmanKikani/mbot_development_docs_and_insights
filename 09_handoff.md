@@ -34,7 +34,7 @@ Replace this note at the end of each session; git history keeps the old ones.
 | **Drive check: PASSED** (20:03, `fw_checks/20261213_200324_v0.8_d2`) | 0.8 m/s commanded: k 0.764 (0.766 predicted), wheels L 0.602 / R 0.602 m/s, heading -0.66 deg and lateral -1.6 cm over 2 m by odometry (before: 28-45 deg, 70-90 cm). Right wheel at duty 0.95 steady, briefly saturated while accelerating |
 | **Don't flash** | `mbot_classic_ros_pwm_20261213.uf2` (would most likely halt at micro-ROS init) |
 | Firmware repo `atman` | **`9089377`, 4 commits ahead of origin, not pushed:** `/motor_pwm`; filter and desat (the verified image); per-robot profiles and `tools/characterisation/`. `characterisation_strategy.md` at the repo root |
-| Labs repo `atman` | `a58273d` = origin. **Uncommitted:** CP3 pure pursuit (regulated pure pursuit work starts on top of it). `fw_drive_check.py` moved to the firmware repo |
+| Labs repo `atman` | `a58273d` = origin. **Uncommitted:** regulated pure pursuit (on top of CP3 pure pursuit, whose diff is saved in `Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`), `event1_publisher`, `controller_sim` |
 | `characterisation-testing` branches | firmware `77b1baf`, labs `b425a2c`: local only, not pushed |
 | Battery | about 9.75 V at the last drive: charge first |
 
@@ -69,7 +69,7 @@ Replace this note at the end of each session; git history keeps the old ones.
 
 ## Next development work (in order)
 1. **Done:** firmware committed. Optional: run `robot_characterise.py` once on this robot (about 10 min, `--straight 0` if there's no lane) to validate the tool against the 2026-12-13 manual numbers, before relying on it for other robots.
-2. **Regulated pure pursuit**, precise and race modes (`05_...`); first robot test of pure pursuit. Practise on the Event 1 copy in class.
+2. **Regulated pure pursuit: written and sim-tested** (2026-12-13, labs `atman`, uncommitted; `05_...` "as built"). **Next: the first robot run.** Use a half-size copy first (`event1_publisher -p scale:=0.5`, `mode:=precise`), then race mode at full size on the class copy. Tune `latency` from the stop error. Commit when Atman asks.
 3. Checkpoint 3 remainder: obstacle distance grid, A*, Theta*, frontier explorer. **This is where most points are.**
 4. ICP stationary scan matching for homing (the 3 cm stops).
 5. Short automated high-speed characterisation:

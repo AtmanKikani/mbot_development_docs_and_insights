@@ -22,7 +22,7 @@
 - **Chosen over NMPC:** predictable, quick to tune, and built on existing code.
 - NMPC would handle constraints and lag more elegantly but costs more time.
 - The characterisation numbers feed either.
-- **Regulation to add:** speed from curvature and from the wheel limits below, plus approach slowing.
+- **Implemented 2026-12-13** (labs `atman`, uncommitted; see "Regulated pure pursuit: as built" below). Simulated only; no robot run yet.
 
 ## Drive limits the controller must respect (measured, `sources/firmware_MOTOR_MODEL.md`)
 1. **Per-wheel speed limit, not per-axis:** |vx ± B*wz| <= v_wheel_max(V_batt).
@@ -34,7 +34,8 @@
 3. **Braking:** 3 m/s^2 from 0.6 m/s is slip-free (verified). Untested: from top speed, a velocity step to 0 (full reverse PWM), and with forklift mass.
 4. **Latency:**
    - stops at 3 m/s^2 overshoot by 5-7 cm (wheels counted it, so it's late braking, not slip);
-   - causes: odom at about 17 Hz, the 0.2 s PWM low-pass, command latency;
+   - causes: odom at about 18 Hz, wheel lag, command latency;
+   - **wheel lag measured 2026-12-13** (drive check, commanded x desat k against `/motor_vel`): first order, **tau ≈ 0.07 s**, no extra dead time visible (RMSE 1.3 cm/s). The wheels were at 0 about 0.1 s after the command hit 0. It's shorter than the 0.2 s PWM filter suggests, because the PID and feedforward act before that filter.
    - **start the stop ahead of time.** At 1 m/s^2 the overshoot is 1-2 cm.
 5. **Unsaturated drift:** the robot curves right about 1.4 deg/m open loop; feedback on the pose corrects it.
 
@@ -53,3 +54,47 @@
   - desaturation in firmware;
   - possibly a fresh battery (raises v_max);
   - the fused heading.
+
+## Regulated pure pursuit: as built (2026-12-13)
+**Code** (labs `atman`, uncommitted; the CP3 state was saved first as `~/mbot_ros_labs/Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`):
+- `pure_pursuit_controller.{hpp,cpp}`;
+- `controller_node.cpp` (`mode` parameter, every tunable as a parameter, battery subscription, 1 Hz log of the limiting term);
+- `event1_publisher.cpp`;
+- `tools/controller_sim.cpp`;
+- README section in `mbot_nav`.
+
+**Regulation.** v is the lowest of:
+- cruise speed;
+- the outer wheel's limit: `kv * v_wheel_max / |1 -/+ B kappa|`, per wheel; kv is the battery scale, capped at 1;
+- `w_max / |kappa|`;
+- `sqrt(a_lat / |kappa|)`;
+- **corner preview:** brake so the robot is at the corner speed about L before each rounded vertex, using kappa ≈ 2 sin(phi/2) / L;
+- braking to the next stop vertex.
+
+Then the existing slew limits apply.
+- Adaptive lookahead L = clamp(0.7 s x v, 0.25, 0.45) in race mode.
+- **Latency compensation:** the pose is predicted 0.1 s ahead with the last command.
+
+**Modes:**
+- `precise`: 0.25 m/s, 0.5 m/s^2, stops at turns > 69 deg.
+- `race`: 0.6 m/s cap, wheels L 0.60 / R 0.57 m/s (measured top x 0.92), a_lat 1.5, 1 m/s^2, stops only at U-turns.
+
+**Simulator** (`ros2 run mbot_nav controller_sim`): the real controller code with
+- wheel lag tau (default 0.1 s);
+- firmware desaturation at 0.95 x the battery-scaled top speed;
+- 0.42% right-wheel ground mismatch;
+- /odom at 18 Hz with a 0.03 s delay.
+
+| Event 1, simulated | Time | Path error max | Cone clearance | Stop error |
+|---|---|---|---|---|
+| race, 9.45 V | **15.0 s** | 8.8 cm | 27 cm | 2.2 cm |
+| race, 8.0 V (battery-aware) | 17.7 s | 7.7 cm | 28 cm | 2.1 cm |
+| race, 2 loops | 28.3 s | 9.2 cm | 27 cm | 2.7 cm |
+| race, no latency compensation | 15.0 s | 8.8 cm | 26 cm | **8.8 cm** |
+| race, odom delay 0.1 s | 15.1 s | 7.4 cm | 26 cm | 6.3 cm |
+| race, tau 0.2 s | 15.5 s | 7.8 cm | 24 cm | 7.4 cm |
+| precise | 44.1 s | 2.9 cm | 30 cm | 2.5 cm |
+
+- **Without battery awareness**, at 8 V the firmware desaturation was active 14 of 17 s. With it: 0.1 s.
+- **On the robot:** tune `latency` from the stop error (overshoot means raise it).
+- **Precise mode at 44 s is too close to 50 s** for Event 1. Use race mode, or precise with `-p max_linear_vel:=0.4`.
