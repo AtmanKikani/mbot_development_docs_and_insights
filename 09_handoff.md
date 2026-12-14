@@ -30,7 +30,8 @@ Replace this note at the end of each session; git history keeps the old ones.
 |---|---|
 | **Flashed firmware** | **`mbot_classic_ros_hf_desat_20261213.uf2`** (flashed about 19:55). Boots; `/motor_pwm` 37.9 Hz, `/odom` 18.5 Hz (was 17) |
 | **Still check: PASSED** (19:58, `Competition/fw_checks/20261213_195820_v0.8_d0`) | `/odom` yaw -0.006 deg and 0.000 deg over two 60 s windows, while the raw gyro drifted -0.95 deg/min. Bias -0.26/-0.30 mrad/s against a raw mean of -0.28/-0.26 |
-| Drive check (0.8 m/s, desat) | **not yet run** |
+| Still check rerun (20:01) | passed: -0.002 / 0.000 deg; bias -0.34 vs raw -0.33 mrad/s |
+| **Drive check: PASSED** (20:03, `fw_checks/20261213_200324_v0.8_d2`) | 0.8 m/s commanded: k 0.764 (0.766 predicted), wheels L 0.602 / R 0.602 m/s, heading -0.66 deg and lateral -1.6 cm over 2 m by odometry (before: 28-45 deg, 70-90 cm). Right wheel at duty 0.95 steady, briefly saturated while accelerating |
 | **Don't flash** | `mbot_classic_ros_pwm_20261213.uf2` (would most likely halt at micro-ROS init) |
 | Firmware repo `atman` | `2d6a65b`, 1 ahead of origin, not pushed. **Uncommitted:** `/motor_pwm`, `heading_filter.*`, `wheel_desat.*`, odometry/loop/reset wiring, `CMakeLists.txt`, host tests, `MOTOR_MODEL.md`. Host tests pass |
 | Labs repo `atman` | `a58273d` = origin. **Uncommitted:** CP3 pure pursuit. **Untracked:** `scripts/fw_drive_check.py` (belongs on `characterisation-testing`) |
@@ -88,7 +89,7 @@ Replace this note at the end of each session; git history keeps the old ones.
   - `gh auth logout`.
 
 ## Watch out for (details in `08_key_learnings.md`)
-- **Keep commands under about 0.55 m/s until the desat check passes on the robot.**
+- Desaturation verified on the robot, so commands above 0.6 m/s are now slowed rather than veering. The margin is thin while accelerating near the top speed (`MOTOR_MODEL.md`).
 - Every new micro-ROS topic lowers the other topics' rates; diagnostics go in spare fields (`02_...`).
 - Read firmware compiler warnings.
 - Unit typos at prompts have happened twice.

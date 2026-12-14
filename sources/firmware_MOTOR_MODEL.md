@@ -73,6 +73,17 @@ Data is in `~/mbot_ros_labs/Competition/imu_cal/`, firmware `mbot_classic_ros_ma
       forward. The high-speed characterisation should measure both.
     - Below 6 V (USB power only) the reading is ignored and v_ref is used.
     - Example: commanding 0.8 m/s straight at 9.45 V gives k = 0.735, i.e. 0.588 m/s, still straight.
+  - **Verified on the robot 2026-12-13 20:03** (`fw_drive_check.py`, 0.8 m/s commanded, 2 m, battery
+    9.72-9.94 V under load; data `~/mbot_ros_labs/Competition/fw_checks/20261213_200324_v0.8_d2`):
+    - k = 0.764, against 0.766 predicted for 9.8 V, so the voltage scaling holds at a second voltage;
+    - wheels **L 0.602 / R 0.602 m/s** while limited, with a median wheel yaw rate of 0.00 deg/s;
+    - odometry after 2 m: heading -0.66 deg, lateral -1.6 cm (before: -28 to -45 deg and 70-90 cm);
+    - **margin:** the right wheel needed duty 0.95 (max 0.97) at steady speed, the left 0.91. While
+      accelerating at 1 m/s^2, the right wheel briefly asked for 1.056, i.e. it saturated for about 5
+      samples. Race mode should reduce acceleration near the top speed, or use margin 0.92;
+    - `/motor_pwm` is the low-passed FF+PID sum **before** the driver clamps it, so values above 1 mean
+      saturation;
+    - 1 m/s^2 ramped stop: 1.4 cm past the target, as before.
   - Without that, any feedback controller loses heading authority exactly when it's going fastest.
 
 ### Unsaturated straight driving (2026-12-13, about 9.9 V)
