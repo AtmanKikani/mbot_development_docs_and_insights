@@ -28,8 +28,9 @@ Replace this note at the end of each session; git history keeps the old ones.
 ## State right now (verified 2026-12-13, 19:50)
 | Item | State |
 |---|---|
-| **Flashed firmware** | still the magnetometer test build (`mbot_classic_ros_mag_rv_20261213.uf2`) |
-| **Next image to flash** | `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
+| **Flashed firmware** | **`mbot_classic_ros_hf_desat_20261213.uf2`** (flashed about 19:55). Boots; `/motor_pwm` 37.9 Hz, `/odom` 18.5 Hz (was 17) |
+| **Still check: PASSED** (19:58, `Competition/fw_checks/20261213_195820_v0.8_d0`) | `/odom` yaw -0.006 deg and 0.000 deg over two 60 s windows, while the raw gyro drifted -0.95 deg/min. Bias -0.26/-0.30 mrad/s against a raw mean of -0.28/-0.26 |
+| Drive check (0.8 m/s, desat) | **not yet run** |
 | **Don't flash** | `mbot_classic_ros_pwm_20261213.uf2` (would most likely halt at micro-ROS init) |
 | Firmware repo `atman` | `2d6a65b`, 1 ahead of origin, not pushed. **Uncommitted:** `/motor_pwm`, `heading_filter.*`, `wheel_desat.*`, odometry/loop/reset wiring, `CMakeLists.txt`, host tests, `MOTOR_MODEL.md`. Host tests pass |
 | Labs repo `atman` | `a58273d` = origin. **Uncommitted:** CP3 pure pursuit. **Untracked:** `scripts/fw_drive_check.py` (belongs on `characterisation-testing`) |

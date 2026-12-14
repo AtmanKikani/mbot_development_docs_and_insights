@@ -73,3 +73,10 @@ Data: `~/mbot_ros_labs/Competition/imu_cal/` (`sources/imu_cal_data_README.md`).
 **Not worth it:** full INS with the accelerometer (double-integrated noise and tilt give metres of error within seconds), the compass, or a larger state.
 
 **Limits:** dead reckoning won't give 3 cm. Even 0.5 deg of heading error is 2.6 cm over 3 m. **Final position accuracy comes from scan matching to the start pose** (`04_...`). The filter's job is to bring the robot back within about 10-20 cm and a few degrees so the match locks on.
+
+**On the robot, 2026-12-13 19:58** (`fw_drive_check.py --dist 0 --still 60`):
+- `/odom` heading held to 0.006 deg and 0.000 deg over two 60 s still windows; the raw gyro drifted -0.95 deg/min.
+- The bias estimate matched the raw mean rate within about 0.03 mrad/s.
+- **At the start the bias estimate was -1.13 mrad/s.** It settled to -0.26 in about 15 s.
+  - Cause unverified: gyro warm-up after boot, or slow handling. Rotation slower than 0.02 rad/s with the wheels still is treated as "stopped" and absorbed into the bias.
+  - **Let the robot sit still for 15-20 s after power-up or handling before a run.**
