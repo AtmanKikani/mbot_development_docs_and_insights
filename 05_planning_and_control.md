@@ -102,6 +102,6 @@ Then the existing slew limits apply.
 ### First robot run (2026-12-13 ~21:15, full-scale class Event 1 map, `mode:=precise`)
 - **Completed: 44.5 s against 44.1 s simulated**, so the sim's timing model holds on hardware.
 - All 7 corners were taken as stop-and-turn. On straights |w| <= 0.09 rad/s (no weaving).
-- Odometry end pose (0.001, -0.005) m, 0.0 deg. **Physical end error not measured yet.**
+- Odometry end pose (0.001, -0.005) m, 0.0 deg. **Physical end error by eye: about 1-2 cm, yaw negligible.** Not measured: the robot was moved first.
 - Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2115_precise_full_scale.log`.
 - Before the run the firmware had stopped silently (USB up, no topics, no debug output). A reset fixed it; cause unknown. A debug-console capture to `Competition/fw_checks/debug_console_20261213.log` is running to catch it if it happens again.
