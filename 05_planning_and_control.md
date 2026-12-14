@@ -98,3 +98,10 @@ Then the existing slew limits apply.
 - **Without battery awareness**, at 8 V the firmware desaturation was active 14 of 17 s. With it: 0.1 s.
 - **On the robot:** tune `latency` from the stop error (overshoot means raise it).
 - **Precise mode at 44 s is too close to 50 s** for Event 1. Use race mode, or precise with `-p max_linear_vel:=0.4`.
+
+### First robot run (2026-12-13 ~21:15, full-scale class Event 1 map, `mode:=precise`)
+- **Completed: 44.5 s against 44.1 s simulated**, so the sim's timing model holds on hardware.
+- All 7 corners were taken as stop-and-turn. On straights |w| <= 0.09 rad/s (no weaving).
+- Odometry end pose (0.001, -0.005) m, 0.0 deg. **Physical end error not measured yet.**
+- Log: `~/mbot_ros_labs/Competition/rpp_runs/20261213_2115_precise_full_scale.log`.
+- Before the run the firmware had stopped silently (USB up, no topics, no debug output). A reset fixed it; cause unknown. A debug-console capture to `Competition/fw_checks/debug_console_20261213.log` is running to catch it if it happens again.
