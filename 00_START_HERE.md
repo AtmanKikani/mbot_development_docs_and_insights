@@ -1,9 +1,12 @@
 # MBot Botlab (ROB 550, team 5 AM): development docs and insights
 
-**Load this folder at the start of every session** (`~/development_docs_and_insights`). Then read `09_handoff.md` for where the last session left off. It is the long-term memory of the project: what was built, what
+**Load this folder at the start of every session** (`~/development_docs_and_insights`). It is the long-term memory of the project: what was built, what
 was measured, what was decided and why, and what bit us. Chat context is lost between sessions; this folder isn't.
 
-Last full update: 2026-12-13 evening (heading filter and wheel desaturation firmware written; Event 1 path announced).
+- **Where things stand and what's next:** the state table and next steps on this page.
+- **How the robot moves, senses and lags:** `12_sim_learnings.md`. Read it before touching a controller or simulator.
+
+Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics and delays collected in `12_...`).
 
 ## How to work with the owner (Atman); from `sources/agent_prompt.md`
 - Explain **why**, not just what. End every task with **"Key learning takeaways"** (3-6 bullets).
@@ -38,24 +41,30 @@ Last full update: 2026-12-13 evening (heading filter and wheel desaturation firm
 | `06_competition_plan.md` | Events and tolerances, critical path, the self-characterisation script plan |
 | `07_data_tools_branches.md` | Where every piece of data and every script is, per branch; firmware images |
 | `08_key_learnings.md` | Gotchas and lessons, collected across all checkpoints |
-| `09_handoff.md` | **Latest session handoff:** state right now, next physical steps, next work, open questions |
 | `10_decision_log.md` | Dated decisions with their reasons |
 | `11_cp3_navigation_exploration_plan.md` | CP3 + Event 2 navigation plan: what scores, alternatives per component, two-tier simulator, benchmark levels L0-L4, phases, open decisions (2026-12-13) |
+| `12_sim_learnings.md` | **Physics and characterisation in one place:** simulator parameters, top speed, delays, battery, grip, sensing errors, simulated against real results, wrong assumptions, what's still unknown (2026-12-15) |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
-## State on 2026-12-13 (check `git status` before trusting)
+## State on 2026-12-15 (check `git status` before trusting)
 | Area | State |
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
 | Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Live SLAM tested; localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit, now **regulated with precise and race modes** (2026-12-13), sim-tested with the measured drive model, **uncommitted on labs `atman`**, not run on the robot. Obstacle grid, A*, Theta*, frontier explorer: TODO (most competition points depend on these) |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, Theta*, frontier explorer: **TODO, and most competition points depend on them**. Plan in `11_...`, waiting on the decisions in its section 7 |
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
-| IMU / drive characterisation | Done 2026-12-13 (`03_...`, `MOTOR_MODEL.md`). Compass dropped. Further characterisation cut to a short automated high-speed run |
-| Heading filter + wheel desat | **Written 2026-12-13, uncommitted on firmware `atman`**, replayed on the recorded data and host-tested; not yet run on the robot |
-| Event 1 | Path announced 2026-12-13: 7.32 m, 7 turns, net CCW; 0.15 m/s average is enough (`06_...`) |
-| Firmware on `atman` | `2d6a65b` (1 ahead of origin, not pushed) + **uncommitted** `/motor_pwm` (bug fixed), heading filter, desat. Image `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2`. **The old `..._pwm_20261213.uf2` is broken** |
-| Robot currently flashed with | the magnetometer test build (`mbot_classic_ros_mag_rv_20261213.uf2`) until Atman reflashes |
-| Forklift | Teammate writes the forklift motor/servo code only; 3D prints not yet mounted (will add mass) |
+| Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
+| Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
+| Labs `atman` | `10b750a`, pushed. **The racing line code is uncommitted** (only on the Pi) |
+| Characterisation | Done for driving and heading (`12_...`). `robot_characterise.py` has never been run with the robot moving |
+| Forklift | Teammate writes the motor/servo code; not mounted as of 2026-12-13 (adds mass: redo the characterisation) |
+
+## Next steps
+1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
+2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
+3. Commit the racing line code when Atman asks.
+4. Checkpoint 3: get the decisions in `11_...` section 7, then build the planners and explorer.
+5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
 
 ## Repos and folders
 | Path | What |

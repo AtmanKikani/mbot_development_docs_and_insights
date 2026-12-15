@@ -1,5 +1,7 @@
 # Planning and control
 
+Delays, top speeds and simulator parameters: see `12_sim_learnings.md` (newer than the numbers in this file).
+
 ## Existing controllers (`mbot_nav`, `sources/cp3_planning_control_README.md`)
 - **RTR** (Checkpoint 1) is the default. It's a state machine (rotate, translate, rotate) with:
   - acceleration **and braking** slew limits (defaults: 0.6 m/s^2 linear, 3 rad/s^2 angular, both directions; `max_*_decel` parameters);
@@ -120,7 +122,8 @@ Then the existing slew limits apply.
 ### Full-speed race run (2026-12-13 ~21:40, full-scale map, `mode:=race`, tolerances 1.5 cm / 0.02 rad)
 - **15.4 s** (sim 15.0-15.2 s). Peak 0.57 m/s on straights (right-wheel cap). Battery 9.36-9.57 V.
 - **End:** within about 1 cm by eye; odometry (0.1, 0.3) cm.
-- **Yaw is an open question:** odometry says -1.30 deg, raw gyro -4.72 deg, and by eye it looked about 5 deg CW.
+- **Update 2026-12-15: mostly explained** by the uncorrected gyro scale and drift in `/gyrodom` (`12_sim_learnings.md`, section 6).
+- **Yaw was an open question:** odometry says -1.30 deg, raw gyro -4.72 deg, and by eye it looked about 5 deg CW.
   - **Why the 5 deg is probably an eyeballing error:** if the true heading had been 3-4 deg off during the last 1.2 m leg, the robot would have ended 5-8 cm sideways, not within 1 cm.
   - **Why that's not settled:** the precise run (in-place turns) looked fine by eye; race turns are taken while moving.
   - **Settle it with lidar:** a stationary scan at the start and at the end, matched with `scan_match.py`. Event 1 allows 45 deg, so this is low priority.

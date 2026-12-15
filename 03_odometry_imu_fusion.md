@@ -1,5 +1,7 @@
 # Odometry, IMU and the fusion design
 
+Short version with the latest numbers: `12_sim_learnings.md`, section 6.
+
 ## Wheel odometry (Checkpoint 1, `sources/cp1_odometry_and_rtr_README.md`)
 - **Loop-timing fix:** integrate with the measured dt. Before, odometry under-counted motion by 6%.
 - **Radius calibration** with `scripts/odom_calibration.py` (2 m straight plus spins on the poster): wheel radius 0.04183 -> 0.04172 m, base radius 0.085 -> 0.08695 m.
