@@ -100,3 +100,4 @@ Replace this note at the end of each session; git history keeps the old ones.
 - CP3 decisions (`11_...` section 7) are still open.
 - **First robot run done** (8 cm line, 60%): tracked within 1.2 cm by odometry; the finish was redesigned afterwards. Next: 8 cm line at full speed, with a bag that covers the run.
 - **Second run:** 8 cm line at full speed, 11.01 s, within 2.2 cm by odometry. Cones are 7 cm wide. Next: `event1_cone7_gap5.csv` with the fast settings (9.86 s simulated), and measure the end angle and the gaps.
+- **Third run: 9.99 s**, target met (5 cm line, fast settings). Next: repeat with `event1_cone7_gap5_finish.csv` on a full battery; measure cone gaps; GSI answer on cutting the drawn path.

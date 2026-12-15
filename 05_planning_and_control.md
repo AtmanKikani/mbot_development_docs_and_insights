@@ -177,3 +177,11 @@ Then the existing slew limits apply.
 
 Normal settings on the 5 cm line: 10.29 s. On the 4 cm line, aiming 1.5 deg off at the start raises hits to 44%; 11.2 V idle gives 9.45 s.
 
+### Third robot run: 9.99 s (2026-12-15 16:48, `event1_cone7_gap5.csv`, fast settings)
+- **9.99 s** (planned 9.45) at 10.64 V idle, 10.36 V moving. Line error rms 0.8 cm, worst 2.2 cm, at the finish. Bag `raceline_3`, log `20261215_1648_raceline_gap5_fast.log`. Cone gaps weren't reported.
+- End by odometry: 4.2 cm left of Start, -14.0 deg. No final turn happened: the robot was already inside the 0.17 rad tolerance around the line's end heading (-6.7 deg).
+- **Odometry against reality:** Atman reported about 4 cm short and 10 deg CW just before this run started, so that most likely describes run 2 (odometry 4.5 cm, -9.3 deg). By eye only, but no sign of a large heading error.
+- **Why about 4 cm, twice:** the line ends 2 cm from Start by design, and both runs curled in about 2 cm early on the last tight bend.
+- `event1_cone7_gap5_finish.csv` ends within 0.5 cm / 1 deg of the start pose instead. Simulated cost about 0.04 s. Not run on the robot.
+- Simulations were using the Pi's CPU around this run; `/cmd_vel` still held 19.9 Hz, worst gap 50 ms. Check `ps -C controller_node` before heavy jobs (`pgrep -f` matches its own shell).
+
