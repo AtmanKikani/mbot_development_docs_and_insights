@@ -99,3 +99,4 @@ Replace this note at the end of each session; git history keeps the old ones.
 - Built and simulated, **uncommitted on labs `atman`**, not run on the robot (`05_...`, last section). Next: measure cones and outline, 60% run on the 8 cm line, then full speed, with a bag recorded each time.
 - CP3 decisions (`11_...` section 7) are still open.
 - **First robot run done** (8 cm line, 60%): tracked within 1.2 cm by odometry; the finish was redesigned afterwards. Next: 8 cm line at full speed, with a bag that covers the run.
+- **Second run:** 8 cm line at full speed, 11.01 s, within 2.2 cm by odometry. Cones are 7 cm wide. Next: `event1_cone7_gap5.csv` with the fast settings (9.86 s simulated), and measure the end angle and the gaps.

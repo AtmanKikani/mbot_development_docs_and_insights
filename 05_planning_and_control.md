@@ -161,3 +161,19 @@ Then the existing slew limits apply.
 - **The table above is for the old finish.** New, simulated (10.8 V loaded, end about 3 cm / 6 deg): 8 cm 10.79 s, 0% hits; 5 cm 10.38 s, 0.5%; 3 cm 10.13 s, 18%.
 - **Fast settings for the 5 cm line: 9.85 s, 0.7% hits, end about 3 cm / 11 deg** (9.68 s at 11.0 V): `race_margin:=0.95 race_accel:=2.5 race_decel:=2.0 race_end_heading_tolerance:=0.17`. Margin 0.95 is the firmware's own limit. Not run on the robot.
 
+### Second robot run: full speed, 8 cm line (2026-12-15 16:36)
+- **11.01 s** (planned 10.29), line error rms 0.8 cm, worst 2.2 cm (at the finish). End pose by odometry 4.5 cm / -9.3 deg; Atman: "much closer". No tape or protractor numbers, so real heading error is still unchecked. Gyro-only odometry turned 2 deg further than `/odom`.
+- Bag `Competition/rpp_runs/raceline_2`; analysis `racelines/analyse_run.py <bag> <line.csv>`.
+- **Measured:** full-duty wheel speed = voltage model within about 1% at 10.5 V. Command to wheel: dead time 0.03-0.05 s + lag 0.02 s. Sag 0.22 V (10.75 V idle, 10.53 V moving). Left duty briefly above 1 at launch; 0.9-1.0 on straights.
+- `raceline_sim` gained `sag= top= dead=`. With those values it gives 10.7-11.0 s for this run.
+- **Cones are 7 cm across** (Atman), not the 10 cm assumed, so this line really planned a 9.5 cm gap. Both tools now default to 3.5 cm radius.
+- **New lines** (`racelines/event1_cone7_gap{4,5}.csv`; old ones in `old_10cm_cones/`). Calibrated simulation, 10.75 V idle, fast settings (`race_margin:=0.95 race_accel:=2.5 race_decel:=2.0 race_end_heading_tolerance:=0.17`), error sizes still assumed:
+
+| Planned gap | Time | Runs that hit a cone |
+|---|---|---|
+| **5 cm** | **9.86 s** | 1.1% |
+| 4 cm | 9.75 s | 5.2% |
+| 3 cm | 9.64 s | 22% |
+
+Normal settings on the 5 cm line: 10.29 s. On the 4 cm line, aiming 1.5 deg off at the start raises hits to 44%; 11.2 V idle gives 9.45 s.
+
