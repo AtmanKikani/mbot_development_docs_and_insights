@@ -137,7 +137,7 @@ Then the existing slew limits apply.
   - per-robot race limits as `-p` parameters, never changed defaults.
 - His agent should treat these docs as context, not as its own rules.
 
-## Event 1 racing line for a 10 s run (2026-12-15, simulated only, labs `atman` uncommitted)
+## Event 1 racing line for a 10 s run (2026-12-15, labs `atman` `edbfe08`)
 **Goal (Atman):** 10 s, accepting 1-2 cm from the cones, on a fresh battery (11.15 V idle).
 
 - **Optimiser:** `mbot_nav/scripts/event1_raceline.py` (SciPy). B-spline path, speed profile from per-wheel top speed x battery, lateral and yaw acceleration; clearance measured to the robot's real outline (chassis mesh: 5.4 cm ahead and **12.6 cm behind** the axle; wheels to about +-10 cm).

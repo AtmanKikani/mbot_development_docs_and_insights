@@ -154,7 +154,7 @@ The 3.4 deg gap on 2026-12-13 fits the same 1.6 deg plus raw drift (about 1 deg/
 | Tool | Use | Notes |
 |---|---|---|
 | `controller_sim` | RTR and pure pursuit | single lag, default 0.1 s; knows about the right-hand pull |
-| `raceline_sim` | racing line with random errors | defaults are older guesses; **pass the calibrated values below**; uncommitted |
+| `raceline_sim` | racing line with random errors | defaults are older guesses; **pass the calibrated values below** |
 
 ```bash
 ros2 run mbot_nav raceline_sim file=<line.csv> runs=800 vbat=<idle V> sag=0.25 dead=0.035 tau=0.03 odom_delay=0.04
@@ -198,6 +198,10 @@ Neither one models slip, lidar, the dead zone or jerky slow turns.
 8. Why the firmware once went silent (2026-12-13); needed a reset.
 
 ## 11. Where the evidence is
+**None of the data below is in git:** copy it from the Pi (about 260 MB). Fresh clones of the repos were built and run on 2026-12-15 without it.
+
+**Live wheel controller** (read 2026-12-15): `control_mode` 2 (feedforward + PID), both wheels kp 0.6, ki 0, kd 0.01, tf 0.1. The feedforward slopes are stored only on the control board; `plant_params.json` has the November values, which may have been replaced since. The firmware prints the live ones on the debug console at boot.
+
 | Topic | Location |
 |---|---|
 | Race runs, 2026-12-13 and 12-15 | `~/mbot_ros_labs/Competition/rpp_runs/`: logs; bags `raceline_2`, `raceline_3` |

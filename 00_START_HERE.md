@@ -55,14 +55,14 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
 | Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
-| Labs `atman` | `10b750a`, pushed. **The racing line code is uncommitted** (only on the Pi) |
+| Labs `atman` | `edbfe08`, pushed 2026-12-15: includes the racing line optimiser, tracker and `raceline_sim` |
 | Characterisation | Done for driving and heading (`12_...`). `robot_characterise.py` has never been run with the robot moving |
 | Forklift | Teammate writes the motor/servo code; not mounted as of 2026-12-13 (adds mass: redo the characterisation) |
 
 ## Next steps
 1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
 2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
-3. Commit the racing line code when Atman asks.
+3. Atman is building a separate full simulator on another machine (2026-12-15). Inputs: `12_sim_learnings.md`, plus data copied from this Pi (it isn't in git).
 4. Checkpoint 3: get the decisions in `11_...` section 7, then build the planners and explorer.
 5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
 
