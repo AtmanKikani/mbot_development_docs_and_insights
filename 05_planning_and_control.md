@@ -9,7 +9,7 @@ Delays, top speeds and simulator parameters: see `12_sim_learnings.md` (newer th
   - minimum speeds of 0.04 m/s and 0.15 rad/s.
 - The CP1 README line "applied only when speeding up" is out of date (verified in `rtr_controller.cpp` on 2026-12-13).
 - Before braking limits existed, unlimited braking at 0.8 m/s tipped the robot over.
-- **Pure pursuit** (Checkpoint 3) is **uncommitted on labs `atman`**, sim-tested only. Select it with `-p controller:=pure_pursuit`. It has:
+- **Pure pursuit** (Checkpoint 3) was committed and robot-validated on 2026-12-13 (regulated version below). Select it with `-p controller:=pure_pursuit`. It has:
   - forward-only segment tracking;
   - curvature 2 sin(a)/L_d;
   - slowing (not clipping) on tight arcs;
@@ -24,7 +24,7 @@ Delays, top speeds and simulator parameters: see `12_sim_learnings.md` (newer th
 - **Chosen over NMPC:** predictable, quick to tune, and built on existing code.
 - NMPC would handle constraints and lag more elegantly but costs more time.
 - The characterisation numbers feed either.
-- **Implemented 2026-12-13** (labs `atman`, uncommitted; see "Regulated pure pursuit: as built" below). Simulated only; no robot run yet.
+- **Implemented 2026-12-13** (labs `atman`, pushed; see "Regulated pure pursuit: as built" below). Robot-validated the same day.
 
 ## Drive limits the controller must respect (measured, `sources/firmware_MOTOR_MODEL.md`)
 1. **Per-wheel speed limit, not per-axis:** |vx ± B*wz| <= v_wheel_max(V_batt).
@@ -58,7 +58,7 @@ Delays, top speeds and simulator parameters: see `12_sim_learnings.md` (newer th
   - the fused heading.
 
 ## Regulated pure pursuit: as built (2026-12-13)
-**Code** (labs `atman`, uncommitted; the CP3 state was saved first as `~/mbot_ros_labs/Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`):
+**Code** (labs `atman`, pushed; the CP3 state was saved first as `~/mbot_ros_labs/Checkpoint 3/cp3_pure_pursuit_uncommitted_20261213.patch`):
 - `pure_pursuit_controller.{hpp,cpp}`;
 - `controller_node.cpp` (`mode` parameter, every tunable as a parameter, battery subscription, 1 Hz log of the limiting term);
 - `event1_publisher.cpp`;

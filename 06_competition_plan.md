@@ -24,12 +24,12 @@ Course docs: https://rob550-docs.github.io/docs/botlab/ (source of truth for rul
 
 ## Critical path (revised 2026-12-13 evening)
 Most points depend on SLAM, exploration and localisation, so characterisation is cut to the minimum.
-1. **Firmware** (written 2026-12-13, uncommitted, to verify on the robot):
+1. **Firmware** (done 2026-12-13: pushed and verified on the robot):
    - `/motor_pwm` (with the `&node` bug fixed);
    - wheel desaturation;
    - heading filter with per-direction gyro scale and zero-velocity bias updates;
    - (later) message bundling.
-2. **Regulated pure pursuit** with precise and race modes (`05_...`); test on the robot (the CP3 pure pursuit hasn't run on hardware yet).
+2. **Regulated pure pursuit** with precise and race modes (`05_...`): done, robot-validated 2026-12-13.
 3. **Short high-speed characterisation**, automated, using **encoders, `/motor_pwm`, battery and gyro only, without scan matching:**
    - duty sweeps for the top speed per wheel and direction against voltage;
    - steps for the time constant;

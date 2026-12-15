@@ -74,4 +74,4 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | `~/mbot_ros_labs/Checkpoint N/`, `~/mbot_ros_labs/Competition/` | Data, plots, bags, per-checkpoint READMEs (outside git) |
 | `~/mbot_wheel_model` | Python model of the wheel speed loop and the wheel-PID saturation bug investigation (not a git repo) |
 | `~/fw_backup/` | Firmware images (see `07_...`) |
-| `~/mbot_ws/src` | Upstream MBot stack, read-only |
+| `~/mbot_ws/src` | Upstream MBot stack (GitHub `AtmanKikani/mbot_ros2_ws`, branch `atman`): messages and robot model, needed to build the labs repo. Read-only |

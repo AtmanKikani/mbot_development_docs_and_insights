@@ -39,7 +39,7 @@ Data: `~/mbot_ros_labs/Competition/imu_cal/` (`sources/imu_cal_data_README.md`).
   - the local field is about 158 uT (3x Earth's) near steel cabinets.
 - Indoors with other robots around, a compass adds error instead of removing it.
 
-## Fusion design (implemented 2026-12-13 in `src/heading_filter.c`; replayed, not yet run on the robot)
+## Fusion design (implemented 2026-12-13 in `src/heading_filter.c`; replayed, then verified on the robot the same day)
 **Two-state Kalman filter in the firmware, at 100 Hz: heading theta and gyro bias b.**
 - **While moving:** theta += s_dir * (gz - b) * dt.
   - s_dir is the per-direction scale from the **firmware-integrated** gyro (`/gyrodom` spins): **CCW 1.00409, CW 1.00259**.

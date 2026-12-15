@@ -4,7 +4,7 @@
 - `src/mbot_classic_ros.c` holds the 100 Hz control loop (`mbot_loop`, a hardware timer) and the publish timer (`mbot_publish_state`, nominally 120 Hz).
 - `src/mbot_odometry.c` does odometry and gyrodometry. `src/mbot_ros_comms.c/.h` holds publishers, subscribers and messages.
 - `src/mbot_controller.c` and `src/wheel_pid.c` are the wheel speed controllers. `mbot/src/imu/imu.c` drives the BHI160.
-- **New 2026-12-13 (uncommitted on `atman`, not yet run on the robot):**
+- **Added 2026-12-13 (pushed in `9089377`, verified on the robot):**
   - `src/heading_filter.c/.h`: gyro heading with a Kalman-estimated bias (design and replay results in `03_...`).
   - `src/wheel_desat.c/.h`: scales both wheel targets together when one is above its top speed (`sources/firmware_MOTOR_MODEL.md`).
   - Both are pure C with no Pico dependencies, tested on the Pi: `tests/host/build_host_test.sh` and `tests/host/heading_filter_replay.py`.
@@ -22,7 +22,7 @@
   - `/encoders` and `/tf` every 2nd tick;
   - `/odom` and `/gyrodom` every 4th tick;
   - `/battery_adc` every 25th tick;
-  - **new, uncommitted:** `/motor_pwm` every 2nd tick (`mbot_interfaces/MotorPWM`, applied duty after the low-pass, raw driver sign, behind `MBOT_PUBLISH_MOTOR_PWM`).
+  - `/motor_pwm` every 2nd tick (`mbot_interfaces/MotorPWM`, applied duty after the low-pass, raw driver sign, behind `MBOT_PUBLISH_MOTOR_PWM`).
 - **Diagnostics in spare fields (2026-12-13 build, no extra messages):**
   - `/motor_vel` `velocity[2]`: desaturation factor k (1 = not limited). Not when built with `MBOT_DEBUG_PID`.
   - `/gyrodom` `twist.linear.z`: heading-filter gyro bias, rad/s.
