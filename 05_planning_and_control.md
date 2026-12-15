@@ -152,3 +152,12 @@ Then the existing slew limits apply.
 **Sensitivity of hits:** start aim 1.5 deg instead of 0.5: 24%; gyro error 1.2%: 15% (similar 5 cm line); real cone radius 7.5 cm on the 5 cm line: 33%.
 **Open:** cone size and robot outline to measure; is cutting off the announced path allowed; the ~4 deg race-mode yaw gap from 2026-12-13; the voltage model is unverified above 10 V.
 
+### First robot run of the racing line (2026-12-15 16:26, 8 cm line, 60% speed)
+- **Tracking worked:** 16.98 s (planned 16.56), never more than 1.2 cm off the line **by odometry**. Log: `Competition/rpp_runs/20261215_1626_raceline_8cm_60pct.log`. The bag stopped before the run started, so there is no motion data.
+- **End pose (Atman, by eye):** more than 5 cm short, about 30 deg CW.
+  - Position: odometry read (0.011, 0.111) m, where the line was designed to end (10 cm short).
+  - Heading: the line turned about 20 deg in its last 2 cm, and 1-2 cm before its end it pointed 22-31 deg CW. That accounts for most of the 30 deg. The simulator gave 16-18 deg whatever the lag, so **a few degrees of real heading error can't be ruled out**; the end heading wasn't logged.
+- **Finish redesigned:** the line ends within 2 cm / 5 deg of the start pose, then a short turn in place. The controller now logs the end pose. Costs about 0.4 s. Old lines: `racelines/old_finish_20261215/`.
+- **The table above is for the old finish.** New, simulated (10.8 V loaded, end about 3 cm / 6 deg): 8 cm 10.79 s, 0% hits; 5 cm 10.38 s, 0.5%; 3 cm 10.13 s, 18%.
+- **Fast settings for the 5 cm line: 9.85 s, 0.7% hits, end about 3 cm / 11 deg** (9.68 s at 11.0 V): `race_margin:=0.95 race_accel:=2.5 race_decel:=2.0 race_end_heading_tolerance:=0.17`. Margin 0.95 is the firmware's own limit. Not run on the robot.
+
