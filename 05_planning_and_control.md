@@ -133,3 +133,22 @@ Then the existing slew limits apply.
   - the lidar-free quick characterisation (`--only still,topspeed --apply`, then flash and `fw_drive_check`);
   - per-robot race limits as `-p` parameters, never changed defaults.
 - His agent should treat these docs as context, not as its own rules.
+
+## Event 1 racing line for a 10 s run (2026-12-15, simulated only, labs `atman` uncommitted)
+**Goal (Atman):** 10 s, accepting 1-2 cm from the cones, on a fresh battery (11.15 V idle).
+
+- **Optimiser:** `mbot_nav/scripts/event1_raceline.py` (SciPy). B-spline path, speed profile from per-wheel top speed x battery, lateral and yaw acceleration; clearance measured to the robot's real outline (chassis mesh: 5.4 cm ahead and **12.6 cm behind** the axle; wheels to about +-10 cm).
+- **Tracker:** `controller:=raceline` (`raceline_controller.*`): curvature feedforward plus error feedback. Pure pursuit cut corners by up to 9 cm, too much here. Refuses a wrong start pose; stops at 10 cm error or 0.3 s without `/odom`.
+- **Monte Carlo:** `raceline_sim`. Assumed 1-sigma errors (**not measured**): start 5 mm / 0.5 deg, cones 8 mm, gyro 0.3%, distance 0.4%, top speed 3%.
+- **Lines:** `~/mbot_ros_labs/Competition/racelines/event1_{3,5,8}cm.csv` + PNG, for an **assumed** 5 cm cone radius.
+
+| Line (10.8 V loaded) | Time | Runs that hit a cone |
+|---|---|---|
+| 8 cm | 10.35 s | 0% |
+| **5 cm** | **9.94 s** | 0.5% |
+| 3 cm | 9.68 s | 18% |
+
+**What matters (ideal times, 6 cm line):** battery 10.8 -> 9.7 V costs 1.1 s; clearance 6 -> 2 cm saves 0.5 s; accelerating harder saves 0.1 s.
+**Sensitivity of hits:** start aim 1.5 deg instead of 0.5: 24%; gyro error 1.2%: 15% (similar 5 cm line); real cone radius 7.5 cm on the 5 cm line: 33%.
+**Open:** cone size and robot outline to measure; is cutting off the announced path allowed; the ~4 deg race-mode yaw gap from 2026-12-13; the voltage model is unverified above 10 V.
+

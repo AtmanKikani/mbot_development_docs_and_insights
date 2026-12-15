@@ -54,6 +54,9 @@ Add new ones at the end of the right section, dated.
 - **Measure the lag before tuning against it.** The sim's guessed 0.2 s wheel lag made both modes overshoot the goal by 5-7 cm. The drive check log already held the answer (0.07 s), and with it the overshoot was 2 cm. Logs saved "just in case" pay off.
 - **Let the planner know what the safety net knows.** At low battery the firmware desaturation saved the path but ran 80% of the time. Feeding the same battery model into the controller's speed limits moved the work back to the planner, where it brakes early instead of scaling late.
 
+- **Near a top-speed limit, shorten the path before raising the speed.** Event 1: the line saves 25% of the distance; the fresh battery gives about 12% more speed.
+- **Plan clearance for the errors, not for the plan.** A 3 cm line averages 0.9 cm of real clearance once placement errors are included.
+
 ## Process
 - **A ROS node started "just to check its parameters" is live on the robot network.** A test `controller_node` ran 10 minutes publishing zero `/cmd_vel` while the micro-ROS agent was up (2026-12-13; harmless, it was idle). For smoke tests use `ROS_DOMAIN_ID=77`, remap `/cmd_vel`, and wrap the command in `timeout`.
 - **Read compiler warnings on firmware builds.** "Incompatible pointer type" on 2026-12-13 was a real bug (`&node` for `node`) that would have halted boot.

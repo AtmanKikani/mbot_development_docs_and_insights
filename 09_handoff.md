@@ -94,3 +94,8 @@ Replace this note at the end of each session; git history keeps the old ones.
 - Unit typos at prompts have happened twice.
 - Never read `/dev/mbot_microros` (ttyACM1). Atman flashes and drives; agents don't.
 - Update these docs after every finding, run `./sync_sources.sh`, and commit. Push only when asked.
+
+## Update 2026-12-15: Event 1 racing line
+- Built and simulated, **uncommitted on labs `atman`**, not run on the robot (`05_...`, last section). Next: measure cones and outline, 60% run on the 8 cm line, then full speed, with a bag recorded each time.
+- CP3 decisions (`11_...` section 7) are still open.
+
