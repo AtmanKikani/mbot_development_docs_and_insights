@@ -98,7 +98,9 @@ cd ~/mbot_ws && colcon build --packages-select mbot_vision && source install/set
 **A2. Tag reading, 20 min.** Proves range and angle. Tag at its real height, robot still, 5 s each: camera to tag 0.3, 0.5, 0.8, 1.0 and 1.5 m square on (tape); then 0.5 m at 30, 45 and 60 deg;
 then turn on the spot past the tag by teleop, slowly and at 1 rad/s. Write down the order. Pass: within 3 cm at 0.5 m, read at 1 m, read while turning.
 ```bash
-ros2 launch mbot_vision apriltag.launch.py
+ros2 launch mbot_bringup mbot_bringup.launch.py           # terminal 1: lidar and TF. Stop it before A3, which starts its own
+ros2 launch mbot_vision apriltag.launch.py                # terminal 2
+# terminal 3 (terminal 4: teleop as in A3):
 mkdir -p ~/mbot_ros_labs/"Checkpoint 4" && ros2 bag record /detections /tf /tf_static /odom /scan /camera/camera_info -o ~/mbot_ros_labs/"Checkpoint 4"/tags_1
 ```
 **A3. Long maze drive, 20 min.** Proves SLAM on 8-10 real minutes with the new firmware. Still for 20 s, teleop through every corridor at least twice and in both directions, stop within about 30 cm of the start, still for 10 s.
