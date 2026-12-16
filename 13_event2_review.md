@@ -143,6 +143,30 @@ The sixth patrol (maze 34) visited all tags in order and ended 0.9 cm and 2.0 de
 
 Tools: `scripts/event2_sim.py` (the whole event in the simulator), `scripts/event2_record.sh` (robot test 1), `slam_replay`, `nav_check`.
 
+## 6c. First self-driven robot runs and what they changed (2026-12-16)
+**Result on the robot** (`Competition/event2_runs/run_2`, battery 9.9 V, `scripts/event2_full.sh`, no wall contact in either run):
+
+| | Mapping | Level 3 |
+|---|---|---|
+| Time | 151 s | 202 s, 100 s of it searching for tag 4 |
+| Tags | 1, 2, 3 found, 4 missed | 1, 2, 3 visited in order |
+| True end pose (standstill lidar scans) | 0.3 cm, 1.3 deg | 0.5 cm, 1.0 deg |
+| Localized | - | 17 s, after one full turn (the practice maze is nearly symmetric) |
+
+The emergency stop held twice on the way back from mapping (15 mm from the outline) and freed itself.
+
+**Why tag 4 was missed and the robot kept wandering.** It was in view in 82 pictures and never read.
+1. **Motion blur.** The automatic exposure is 20-29 ms in the lab. Turning at 0.8 rad/s smears the picture by 9-13 pixels. In lap_4, 214 of 216 views were read when turning slower than 0.3 rad/s within 1.1 m, 7 of 20 at 0.3-0.6 rad/s, 1 of 119 above 0.8 rad/s. Beyond 1.1 m: 3 of 59 even when slow. Detector settings (`decimate`, blur) make no difference.
+2. **Walls counted as seen when they weren't.** Any picture counted, at any turning speed up to 1.2 rad/s and up to 60 deg off the wall's normal. Real tags: 549 of 563 read under 20 deg, 6 of 75 beyond 60 deg. So the search skipped the right wall and revisited others.
+
+**Changes:**
+- **Exposure fixed at 8.3 ms**, gain automatic. `camera_ros` ignores a time given at its start, so the mission sets `ExposureTimeMode`, then `ExposureTime` through `/camera/set_parameters`. 8333 us is one flicker period of lamps on 60 Hz mains, which avoids banding. Checked at the sensor: 247 lines instead of 593-861, same brightness.
+- **Looking around turns at 0.5 rad/s** (`/look_request`), which smears 2.4 pixels. The 360 deg turns at the tags stay at 0.8.
+- **A wall counts as seen after 4 good pictures:** slower than 0.65 rad/s, within 1.0 m, within 50 deg of its normal, and with the whole tag inside the picture. Four readings are what confirms a tag.
+- **If tags are still missing after the whole maze was seen, one second look from closer** (0.65 m), as long as there is time. Without all tags the run has failed anyway.
+- **Level 3 visits the known tags first**, in ID order, and searches only afterwards. If it then finds one with a lower ID, it goes on from that one, so the order is right.
+- `event2_full.sh` goes on to Level 3 whenever a map was saved.
+
 ## 7. Robot session A: no new code needed, about 60 min
 **Replaced on 2026-12-16 by `scripts/event2_record.sh` (A2 and A3 in one lap, with the new SLAM). Only A1 is still done as written here. Robot runs: `scripts/event2_run.sh map|patrol <name>`.**
 **Driving by hand: `scripts/gamepad_drive.py` (USB gamepad; hold a shoulder button and push the left stick; needs `sudo usermod -aG input mbot` once). Atman's pad is a DualShock 3 clone. Over USB it becomes an Xbox 360 pad within a second, so the PS3 cable pairing can't work. Hold its PS button until it shows up as "Gamepad", then pair it like any Bluetooth device (`scripts/gamepad_pair.py`); paired 2026-12-16, afterwards pressing PS should be enough. No change to `/etc/bluetooth/input.conf` is needed. In this mode hold L1 or R1 to drive. It has no motion sensors, so the script stops the robot after 1.5 s without any news from the pad. For pads with sensors it stops within about 0.6 s when the pad's motion sensors go silent, because Linux otherwise keeps the last stick position after the link is lost. The lap also records compressed camera pictures, about 0.4 GB per 15 min in all.**

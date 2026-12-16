@@ -65,6 +65,10 @@ Add new ones at the end of the right section, dated.
 - **Near a top-speed limit, shorten the path before raising the speed.** Event 1: the line saves 25% of the distance; the fresh battery gives about 12% more speed.
 - **Plan clearance for the errors, not for the plan.** A 3 cm line averages 0.9 cm of real clearance once placement errors are included.
 
+## Camera
+- **Check the exposure before tuning a tag detector.** Automatic exposure was 20-29 ms; at 0.8 rad/s no tag could be read, and no detector setting helped (2026-12-16). Read it at the sensor: `v4l2-ctl -d /dev/v4l-subdev2 -C exposure` (33.8 us per line). `camera_ros` silently ignores an `ExposureTime` given at its start; set it once the camera runs, and check at the sensor.
+- **"Seen" must mean "a tag here would have been read".** A coverage map that counts blurred, oblique or single pictures sends the robot away from the wall that hides the tag.
+
 ## Process
 - **A ROS node started "just to check its parameters" is live on the robot network.** A test `controller_node` ran 10 minutes publishing zero `/cmd_vel` while the micro-ROS agent was up (2026-12-13; harmless, it was idle). For smoke tests use `ROS_DOMAIN_ID=77`, remap `/cmd_vel`, and wrap the command in `timeout`.
 - **Read compiler warnings on firmware builds.** "Incompatible pointer type" on 2026-12-13 was a real bug (`&node` for `node`) that would have halted boot.
