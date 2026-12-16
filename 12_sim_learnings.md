@@ -242,7 +242,8 @@ Neither one models slip, lidar, the dead zone or jerky slow turns.
 - **SLAM in the CP1 maze:** 6 of 6 runs finished (2 nominal, 4 randomised). Map precision 0.99, recall at least 0.995; end error 2.7 cm median, 6.3 cm worst.
 
 **Reported by the simulator's agent, no saved result files found (2026-12-16)**
-- Event 2: a driver that knows the true map patrolled 60 of 60 random mazes without contact. It shows the mazes are drivable, not that our explorer works.
+- Event 2: a driver that knows the true map completed 958 of 960 patrols without contact, over 8 kinds of random maze (saved: `mbot_sim/docs/event2_maze_sweep.txt`). It shows the mazes are drivable, not that our explorer works.
+- Random mazes have no loops in 93% of cases by default (500 checked). Atman: loops are unrealistic in the competition; set `loops` to test them.
 - One pick and stack with true positions known: 12 of 12 at level 1, 10 of 12 at level 2.
 - AprilTags through the real `apriltag_ros`: 0.2993 m read at a true 0.300 m, about 120 ms delay.
 - Lidar differences left: fewer identical neighbouring readings than the robot (0.31 against 0.41-0.50), and no rays that are always missing.

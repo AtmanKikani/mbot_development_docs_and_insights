@@ -75,19 +75,21 @@ Edit code only on the Pi. Copy it over, then ask the PC's Claude to build and te
 rsync -a ~/mbot_ros_labs/src/ simpc:mbot_home/mbot_ros_labs/src/
 rsync -a ~/mbot_ros_labs/Competition/racelines/ simpc:mbot_home/mbot_ros_labs/Competition/racelines/
 ssh simpc 'cd ~/mbot_home && ~/.local/bin/claude -p --resume 62c29406-352b-411c-927c-cc9f888c199d --permission-mode auto' <<'EOF'
-I changed <what>. Rebuild, run event1_raceline seeds 0-9 at level 1, and tell me
+Read mbot_sim/CLAUDE.md first. I changed <what>. Rebuild, run event1_raceline seeds 0-9 at level 1, and tell me
 what got better or worse and why. Do not edit mbot_ros_labs.
 EOF
 ```
 - **Other scenarios:** swap `event1_raceline` for `event1_race`, `event1_accuracy`, `cp1_maze_slam`, `event2_explore` or `event3_vision`. They are defined
   in `mbot_sim/config/stacks.yaml` on the PC. For Event 2, name the worlds too: `maze:0-9 maze1 maze2` (`maze:<seed>` is a random maze).
+- **Event 2 mazes are tunable** (2026-12-16): size, loops, number of tags, tags on walls or standing on the floor. Presets such as `maze:hard:0-4`, or
+  `--maze width=6 loops=2 tags=5`. All settings: `mbot_sim/config/mazes.yaml`. Standing tags are below the lidar by default, so only the camera sees them [assumed].
 - **`event2_explore` starts our real nodes** (SLAM, `navigation_node`, `controller_node`, `exploration_node`). The planners and explorer are still
   stubs (2026-12-15), so it can't score until they are written.
 - **One request at a time.** Every call continues the same Claude session on the PC, so two agents would mix their work.
 - **`rsync` doesn't delete:** a file removed or renamed on the Pi stays on the PC until it is removed there too.
 - `simpc` is an entry in the Pi's `~/.ssh/config`. If it stops answering, the PC is off or its address has changed.
 - **The PC's Claude sign-in can end any time up to 2026-12-19** (its own warning, 2026-12-16). If calls start failing, Atman runs `claude auth login` on the PC.
-- How far to trust it: `12_...` section 12. Full usage: `~/mbot_home/mbot_sim/README.md` on the PC.
+- How far to trust it: `12_...` section 12. How to use it: `~/mbot_home/mbot_sim/CLAUDE.md` on the PC, details in its `README.md`.
 
 ## Repos and folders
 | Path | What |
