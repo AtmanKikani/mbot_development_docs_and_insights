@@ -58,7 +58,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | Checkpoint 4 (camera, AprilTags) | Camera calibrated and tags read on the robot, 2026-12-16 (`08_...`, `13_...`) |
 | Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
-| Labs `atman` | `b295825`, pushed 2026-12-16: Event 2 complete, plus the competition commands (`scripts/comp.sh`) |
+| Labs `atman` | `799f002`, committed 2026-12-16, **not pushed** (`b295825` is): clean accuracy map, live map page |
 | Characterisation | Done for driving and heading (`12_...`). `robot_characterise.py` has never been run with the robot moving |
 | Simulator | `mbot_sim` (2026-12-16): all three events, random mazes, scoring. Event 1 times within 1.3% of six real runs; camera and forklift rest on assumed values |
 | Forklift | Teammate writes the motor/servo code; not mounted as of 2026-12-13 (adds mass: redo the characterisation) |
@@ -67,7 +67,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
 2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
 3. **Full simulator `mbot_sim` is ready** (2026-12-16, PC `simpc`, `/home/aechmon/mbot_home/mbot_sim`; private GitHub repo `AtmanKikani/mbot_sim`, branch `main`, latest release tag `sim-v2`; its `CHANGELOG.md` says which old results still compare). Develop planners, explorer and Event 3 code against it. Next for it: measure what `12_...` section 12 and its README list as assumed, camera calibration first.
-4. **Competition day: follow `~/COMPETITION.md`** (in the labs repo: `scripts/COMPETITION.md`). Event 2 worked on the robot in run_3. Not driven yet: the Event 1 accuracy run with SLAM, the calibration, and two small Event 2 changes made after run_3.
+4. **Competition day: follow `~/COMPETITION.md`** (in the labs repo: `scripts/COMPETITION.md`). All of Events 1 and 2 was driven on 2026-12-16, see the end of `10_decision_log.md`. Never driven: the calibration.
 5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
 
 ## Simulator tests (Claude on the PC, host `simpc`)
