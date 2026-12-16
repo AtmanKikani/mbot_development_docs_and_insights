@@ -106,6 +106,12 @@ Interfaces: `mbot_nav/EVENT2_INTERFACES.md`. Code is in the labs repo, uncommitt
 
 Event 1 on the same code: racing line 6 of 6 (9.40-10.11 s, as before), race mode without contact. These seeds were used during development, so the held-out check (900-939) is still to do.
 
+**Camera calibrated 2026-12-16:** reprojection error 0.34 px over 27 views, horizontal view 57.4 deg (the explorer assumes 48, the simulator 62.2). Made with `scripts/camera_calibrate.py`, which needs no window. Camera, rectification and detector run together on the Pi at 11.5 Hz; no real tag has been detected yet.
+
+**Larger mazes** (`sim-v2`, level 1, `maze:large:30-32`): mapping 3 of 3 complete, no contact, end error 0.8-1.1 cm, 4 of 4 tags, but in 253, 298 and 310 s against a limit of 330 s, so there is little time to spare in a maze that size.
+
+**Invalid runs, not counted:** the patrols of that batch and several runs of the next (level 2) were stopped by us or aborted. The PC ran on battery and fell behind real time, so the simulator's stamps became over 0.5 s old and the controller's stale-pose stop refused to drive. `event2_sim.py` now marks such runs INVALID. Connect the charger before running three mazes at once.
+
 **The tag detector needs 4.5 GB of memory as shipped** (found 2026-12-16). `apriltag_ros` always asks for 2-bit error correction, and for Custom48h12 that table is huge; `max_hamming: 0` doesn't prevent it. On the Pi it fails to start under a 3.5 GB cap. `libfewer_bits.so` (in `mbot_nav`, loaded with LD_PRELOAD) brings it down to 68 MB. **Always start the detector through `event2.launch.py` or the `event2_*.sh` scripts, not `mbot_vision`'s launch file.**
 
 Tools: `scripts/event2_sim.py` (the whole event in the simulator), `scripts/event2_record.sh` (robot test 1), `slam_replay`, `nav_check`.
