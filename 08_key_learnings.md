@@ -26,7 +26,11 @@ Add new ones at the end of the right section, dated.
 - Integrating the gyro on the Pi from a rate-limited topic loses samples; integrate in the firmware.
 - **A compass indoors reads the room** (steel, other robots), not north.
 - **The accelerometer can't give position** (double integration, tilt leaking gravity), but it's good for slip and impact detection.
-- **Lidar driver:** rays are stored newest-first and the scan is centred on its stamp. The template convention made deskew worse than none.
+- **Lidar driver:** rays are stored newest-first and the scan is centred near its stamp (26 ms later on our 7.6 Hz lidar, 0-5 ms at 10 Hz). The template convention made deskew worse than none.
+- **Check what a score measures before quoting it.** The simulator's "2.7 cm SLAM error" was the robot's true end position while it drove on odometry; SLAM's pose was never scored (2026-12-16).
+- **One finished run says little about a random algorithm.** The same SLAM on the same bag ends 0.6 to 13.6 cm off, depending only on the random seed.
+- **Standing still isn't harmless for our SLAM:** the filter stops updating, but every scan is still drawn into the map at the frozen, wrong pose.
+- **Set a build type.** Without `CMAKE_BUILD_TYPE`, colcon builds unoptimised C++: 3.1x slower here.
 
 ## ROS and tooling
 - `/motor_vel` and other firmware topics are **best-effort**; a reliable subscriber receives nothing.

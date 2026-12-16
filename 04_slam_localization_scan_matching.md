@@ -1,21 +1,27 @@
 # SLAM, localization and scan matching
 
+**2026-12-16: audited. The particle-filter pose step is the weak part; the proposal is to replace it with scan matching. Evidence: `13_event2_review.md`.**
+
 ## What exists (`sources/cp2_slam_README.md`, `sources/mbot_slam_README.md`)
 - **`mbot_slam`:** occupancy-grid mapping (Bresenham, log-odds), MCL (400 particles, low-variance resampling) and SLAM (localize, then map, on one shared 2 cm grid).
 - **Real time on the Pi 5:**
   - about 63 ms per update at 400 particles;
-  - cost about 4.9 ms + 0.144 ms per particle, so the limit is about 600 particles at 10 Hz.
+  - cost about 4.9 ms + 0.144 ms per particle, so the limit is about 600 particles at 10 Hz;
+  - **that is the unoptimised build** (no `CMAKE_BUILD_TYPE`). With `-O3` an update takes 18 ms instead of 57 ms (2026-12-16).
 - **On the course `slam_test` bag:** SLAM map precision 96-97% within ±5 cm, against 92% for odometry-only mapping.
-- **Live SLAM of the CP1 maze, 9 min:**
-  - SLAM end pose 9.6 cm / 3 deg from truth;
-  - odometry 14.8 cm / 8 deg off;
+- **Live SLAM of the CP1 maze** (corrected 2026-12-16: 3.3 min and 13 m of driving, then 5.4 min standing still):
+  - SLAM end pose **6.8 cm / 2.2 deg** from the truth, odometry 17.9 cm / 7.3 deg;
+  - truth = lidar ICP between the still scans at both ends. The tape, about 3 cm off, had given 9.6 cm / 3 deg and 14.8 cm / 8 deg;
+  - replayed with 20 random seeds, the same code ends 0.6 to 13.6 cm off;
   - the controller drove on odometry.
 - **`localization_node`:** tested on bags only.
 - **`controller_node -p use_localization:=true`:** exists, never used live.
 
 ## Lidar timing facts (found from data; the template is wrong)
 1. **Rays are stored backwards in time:** `ranges[N-1-k]` is the k-th ray measured.
-2. **The scan is centred on `header.stamp`,** not started at it.
+2. **The scan is centred near `header.stamp`,** not started at it.
+   - **Corrected 2026-12-16:** exact only at about 10 Hz (course bags: 0 and +5 ms). On our robot (7.6 Hz) the centre is **26 ms after** the stamp, which is 1.2 deg at 0.785 rad/s.
+   - One rule fits all three bags: the scan ends about 45 ms before its message arrives.
 
 **Evidence:** `scripts/deskew_timing_sweep.py`. With the template's convention, deskewing made maps *worse* than not deskewing; with this convention, slightly better. **Don't "fix" it back.**
 

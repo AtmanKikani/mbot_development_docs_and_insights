@@ -3,6 +3,12 @@
 Team 5 (group 5, section AM). Code lives in `~/mbot_ros_labs/src/mbot_slam` (branch `atman`); data and plots in
 this folder (`~/mbot_ros_labs/Checkpoint 2/`, moved from `~/mbot_firmware_ros/` on 2026-11-20).
 
+> **Corrections, 2026-12-16** (audit: `~/development_docs_and_insights/13_event2_review.md`). The text below is kept as submitted.
+> - Live run: 3.3 min of driving, then 5.4 min standing still. SLAM ended **6.8 cm / 2.2°** off and odometry 17.9 cm / 7.3°, measured with lidar ICP; the tape was about 3 cm off.
+> - The limit of 600 particles comes from a build without optimisation; with it an update is 3.1x faster.
+> - AMCL is itself 2.3 cm RMS from a scan-matched path, so it doesn't explain most of the 5 cm difference.
+> - The scan centre is 26 ms after the stamp on our 7.6 Hz lidar, not on it.
+
 ## Status and handoff (read this first)
 - **Checkpoint 2 is complete and submitted material is ready** (2026-11-20): Tasks 2.1, 2.2, 2.3 coded and tested
   on the course bags; live SLAM run of the Checkpoint 1 maze done; `submission/` holds the PDF, map and full bag.

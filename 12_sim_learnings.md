@@ -239,7 +239,7 @@ Neither one models slip, lidar, the dead zone or jerky slow turns.
 - **Event 3 layout traps** (positions read off the course picture): the fork tips reach 20 cm ahead of the axle, so the robot can't turn on the spot in front of the red boxes by the walls. The posts beside the two lower reds leave about 7 cm for half a robot (8-10 cm): come in about 12 deg off square.
 - **Fork tolerance:** up to 10 mm sideways and 12 deg of heading still picked up, because the box slides and lines itself up; 13 mm pushes it away. Lift 2-6 mm goes in, 0 and 8 mm don't. Rests on assumed crate mass, friction and slot height, and doesn't hold for a box against a wall.
 - AprilTags (54 mm, our `decimate: 4`) are read to about 1.2 m square on and 0.9 m at an angle. Square on, the yaw is the weakest number. Our camera isn't calibrated, so real distance errors are unknown.
-- **SLAM in the CP1 maze:** 6 of 6 runs finished (2 nominal, 4 randomised). Map precision 0.99, recall at least 0.995; end error 2.7 cm median, 6.3 cm worst.
+- **SLAM in the CP1 maze:** 6 of 6 runs finished (2 nominal, 4 randomised). Map precision 0.99, recall at least 0.995; end error 2.7 cm median, 6.3 cm worst. **Corrected 2026-12-16: that is the robot's true end position while driving on odometry, not SLAM's error.** SLAM's own pose, replayed on ten longer simulated drives (`sim-v2`): median 4.1 cm, worst 45 cm (`13_...`).
 
 **Reported by the simulator's agent, no saved result files found (2026-12-16)**
 - Event 2: a driver that knows the true map completed 958 of 960 patrols without contact, over 8 kinds of random maze (saved: `mbot_sim/docs/event2_maze_sweep.txt`). It shows the mazes are drivable, not that our explorer works.

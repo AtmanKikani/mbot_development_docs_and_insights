@@ -1,5 +1,7 @@
 # Checkpoint 3 and competition navigation: plan, alternatives, simulator, benchmarks
 
+**2026-12-16: `13_event2_review.md` proposes changes to this plan (SLAM by scan matching, homing as a check, no Tier A simulator). Waiting for Atman's decision; until then both are proposals.**
+
 Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternatives, fine-tune the simulator so we can test different algorithms, develop a testing and benchmarking strategy, then we begin development." **Nothing in this file is built yet.** Decisions Atman needs to make are in the last section.
 
 ## 1. What scores (course pages read 2026-12-13; `06_...` has Event 1)
@@ -13,7 +15,7 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 | Event 3, warehouse | 400 | Navigate a known map (slam_toolbox allowed), AprilTag crates, forklift. |
 | Event 1 speed run | 100 (done) | Thresholds "may be adjusted" after day 1. Race mode does 15.4 s. |
 
-**Biggest block: Event 2 L1 (300 points).** It needs exploration that finishes in 10 min, a good SLAM map, and a 3 cm return. The 3 cm return needs ICP homing: SLAM alone ended 9.6 cm off after 9 min in CP2. **ICP homing also serves the Event 1 accuracy run**, so it pays twice.
+**Biggest block: Event 2 L1 (300 points).** It needs exploration that finishes in 10 min, a good SLAM map, and a 3 cm return. The 3 cm return needs ICP homing: SLAM alone ended 6.8 cm off after 3.3 min of driving in CP2 (corrected 2026-12-16). **ICP homing also serves the Event 1 accuracy run**, so it pays twice.
 
 ## 2. Current state of the code (labs `atman`, `mbot_nav`)
 - **Stubs (course templates):** distance transform (`obstacle_distance_grid.cpp`: the queue is seeded, the expansion is a TODO), A* neighbour expansion, waypoint headings, `smoothPath`, Theta*, `detectFrontiers`, `clusterFrontiers`.
@@ -76,7 +78,7 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 | Option | Expected end error | Notes |
 |---|---|---|
 | **A. Plan home on the SLAM map, final approach in precise mode, then ICP homing: match stationary scans at the end against stationary scans recorded at the start, drive the residual, repeat** | mm to 1 cm (ICP accuracy 0.2 mm / 0.002 deg on stationary pairs) | Recommended. `scan_match.py` exists (Python, firmware repo). Needs a homing node and a short "drive this small offset" motion (RTR or RPP in precise mode). |
-| B. Trust the SLAM pose | ~10 cm after 9 min (CP2) | Fails the 3 cm tier. |
+| B. Trust the SLAM pose | Current SLAM: 6.8 cm after 3.3 min (CP2, corrected 2026-12-16) | Fails the 3 cm tier. Scan matching may pass it, see `13_...`. |
 | C. Trust odometry | 1-2 cm on a 7 m loop (Event 1), more after 10 min of exploration | Fine for Event 1 at a push; not for Event 2. |
 
 ### 3.6 Orchestration
@@ -118,7 +120,7 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 2. **Odometry error model:**
    - heading: filter residual about 0.05 deg/turn;
    - distance scale error, lateral slip in turns.
-   - **Target:** reproduce CP2's odometry drift (14.8 cm / 8 deg over 9 min) and Event 1's 1-2 cm end error.
+   - **Target:** reproduce CP2's odometry drift (17.9 cm / 7.3 deg over 3.3 min and 13 m, old wheel-only heading; corrected 2026-12-16) and Event 1's 1-2 cm end error.
 3. **Lidar model (from `maze1`/`slam_test` bags with `/amcl_pose` and the saved maps):**
    - range noise vs range, dropout rate vs range and incidence angle, min and max range;
    - self-occlusion by the robot's posts, if any;

@@ -1,0 +1,110 @@
+# Event 2 review: SLAM audit, revised plan, robot sessions (2026-12-16)
+
+**Status: proposed. Nothing is built and no robot code has changed. Waiting for Atman's answers (section 6).**
+Evidence and tools: `~/mbot_ros_labs/Checkpoint 3/bench/20261216_slam_audit/`. Simulator: `sim-v2`.
+
+## 1. The main result
+Our SLAM loses accuracy in its own pose step, not in the sensors. The same recordings, two methods:
+
+| | Current SLAM (particle filter) | Scan matching (prototype) |
+|---|---|---|
+| Real CP2 run, end error | median 3.4 cm, worst 13.6 cm, 20 seeds | 0.4 cm |
+| Ten simulated drives, 12-48 m, true pose known: end error | median 4.1 cm, worst 45 cm, 30 runs | worst 0.06 cm |
+| ... within 3 cm | 43% of runs | 100% |
+| ... map distortion (after the best fit, including a size factor) | median 2.0 cm, worst 13 cm | worst 0.4 cm |
+| Time per scan on the Pi | 57 ms as built, 18 ms optimised | about 1 ms |
+
+**What scan matching is:** predict the pose with odometry, then shift and turn the scan until it lies on the walls already in the map.
+**How far to trust it:** one real run with an independent end pose (3.3 min, 13 m, old firmware), plus two course bags checked only against a second matcher.
+**Two settings were changed after failures on these same recordings:** the first version trusted odometry too much (7.6 cm off on the CP2 run, 5 to 10 cm on two large mazes) and rejected scans that looked into new ground. Any odometry sigma from 2x to 30x the first value now works, so it isn't finely tuned, but the table isn't an unseen test. M1 does that on new seeds. The simulated drives are gentle and their walls are too clean (section 5).
+These numbers are the error of the pose *estimate*; where the robot really stops adds the controller's error.
+
+## 2. Corrections to what we believed
+| Claim | What the data says |
+|---|---|
+| "SLAM ended 9.6 cm off after 9 min" | The robot drove 3.3 min (13 m), then stood for 5.4 min. Lidar ICP between the still scans at both ends gives the true end as (1.5, -18.1) cm, +7.4 deg; the tape said (0.5, -15.0). **SLAM was 6.8 cm and 2.2 deg off** |
+| "The simulator shows 2.7 cm SLAM error" | That number is the robot's true end position in runs **driven on odometry**. SLAM's pose was never scored. Distance is the same as on the robot (13.7 m); the difference is the new firmware's heading |
+| "At most about 600 particles fit" | The package is built without optimisation (no `CMAKE_BUILD_TYPE`). With it the filter is 3.1x faster |
+| "Scans are centred on their stamp" | True at 10 Hz (course bags: 0 and +5 ms). **On our robot at 7.6 Hz the centre is 26 ms after the stamp.** A fixed delay of about 45 ms before publishing fits all three. Newest-first ray order is right (residual 2.6 mm against 9.1 mm) |
+| "The 5 cm against AMCL is mostly AMCL's error" | AMCL is 2.3 cm RMS from the scan-matched path, so most of it was ours |
+
+Cleared: the lidar sits within 2 mm of the axle centre (URDF is right). The driver bins rays at exactly 1/3 deg, so the published increment (2pi/1079) is 0.09% too large.
+
+## 3. Problems found
+Impact is for Event 2. "Measured" = on recordings or with our real code offline; "read" = from the code only.
+
+| # | Problem | Evidence | Impact | Fix |
+|---|---|---|---|---|
+| 1 | SLAM's pose step is too weak | Table above. Less noise, sharper weights and kept small motions, alone or together, left 8-12 cm RMS over the run. Localising in a *finished* map with the same filter gives 0.6 cm RMS | **Very high**: 200 pose + 100 map, and tag positions | Scan matching in `slam_node` |
+| 2 | Explorer can never find a frontier: `isFrontierCell` needs occupancy 0, our free cells are 12 or more | Measured: 0 cells equal 0 in the CP2 map | **Blocks Level 1**: it would turn back after 10 s | Threshold |
+| 3 | In localisation mode the controller gets a 267 ms old pose (p95 345 ms) | Measured on the bag. In simulation: 6.5 cm path error, 4-6 cm overshoot | **High**: loses the 3 cm tier alone | Newest `map->odom` combined with newest odometry |
+| 4 | Replanning resets the controller every second | Measured with the real class: 0.25 to 0.025 m/s in one tick, 26 times on 6 m | Medium: jolts, +10% time | Keep speed across plans; replan only when needed |
+| 5 | Standing still freezes the pose but keeps drawing the map | CP2 run: 6.8 cm off for 5.4 min in full view of the walls, 2,400 scans drawn there. 9 misses (1.2 s) erase a wall | **High** for stop-and-360 and for the finish | Match while still; add to the map only after moving |
+| 6 | No check for a dead or frozen pose | Read: `lookupTransform(Time(0))` returns the last pose for ever | **High, safety**: drives blind if SLAM dies | Stop when the pose is older than 0.5 s |
+| 7 | `/waypoints` is latched | Read | Safety: a restarted controller drives the old plan | Drop plans older than the node |
+| 8 | Motion under 5 mm and 0.57 deg per scan is thrown away | Measured: 17 cm and 11 deg in total on the CP2 run. Limit is 0.038 m/s at our scan rate; the controller creeps at 0.04 | Medium, worst at the finish | Goes away with 1 |
+| 9 | Map is fixed at 10 x 10 m around the odometry origin | Read | Unknown: depends on the arena | Larger grid, centred on the start |
+| 10 | `exploration.launch.py` starts RTR, not pure pursuit | Read | Low | One line |
+| 11 | Tag config gives IDs 10 and up a size of 1.08 cm | Read | 5x wrong distance if such IDs are used | Set after we know the tags |
+
+## 4. Revised plan
+**Keep:** exact distance grid, A\* with clearance cost, pure pursuit in precise mode, nearest-frontier as baseline and cost-utility frontiers as the goal, one mission node.
+
+**Change**
+- **One pose engine for all levels:** scan matching. The particle filter stays in the repo as it is.
+- **Homing becomes a final check, not a rescue.** Stop, average about 1 s of scans, match them to the scans from the start, correct, repeat until under 1 cm and 2 deg.
+- **Level 3: search the whole map with one scan first, use the tag as a tie-breaker** (the course tip has it the other way round, and needs a tag in view). Real bags: 133 of 133 scans from a later part of the run placed correctly with no prior, 171 of 171 more with a complete map. Wrong answers only came from unmapped places, and there the runner-up was within 1.22x; correct ones were at least 2.7x better. So the robot can tell when it's unsure, and then turn or drive a little.
+- **Exploring needs two goals: the lidar map complete AND four tags seen.** The camera sees a narrow cone, the lidar everything, so a finished map can still miss tags. The old plan had no answer for this.
+- **Safety first:** slow-down near walls, emergency stop on raw scans and stale-pose stop come before any real maze drive.
+
+**Drop:** tuning the particle filter, Theta\* and Voronoi (unless CP3 grading needs them), next-best-view sampling, the separate offline "Tier A" simulator (`mbot_sim` covers it).
+
+| Milestone | Content | Passes when |
+|---|---|---|
+| M1 SLAM | Scan matching in `slam_node`, optimised build, problems 1, 5, 8, 9 | Real bags and 20 new simulated drives end under 1 cm in 95% of runs; runs live on the Pi |
+| M2 Safe driving | Distance grid, A\*, problems 3, 4, 6, 7, 10, slow-down, emergency stop | No contact in 50 simulated drives; Event 1 scenarios unchanged; then robot session B |
+| M3 Level 1 | Explore, find tags, return, final check, save map and tags | 90% of unseen mazes finish in time with the 3 cm return; then robot session C |
+| M4 Level 2 | Patrol in ID order, 360 at each | As M3, all four tags; then robot session D |
+| M5 Level 3 | Whole-map search, then patrol | As M4 from 5 random starts per maze; session D |
+
+**Held-out seeds, never tuned on:** 900-939 for `maze:` and every preset. Development uses 0-99.
+
+## 5. Simulator: too easy?
+For SLAM, somewhat. Requests are in `simpc:~/mbot_home/SIM_REQUESTS.md`:
+1. Score SLAM's own pose.
+2. Scan timing: centre 26 ms after the stamp. It matters: the matcher copes with a 40 ms error, fails on 2 of 10 drives at 66 ms and on 9 of 10 at 100 ms.
+3. Wall roughness: matching residual 2.96 mm on the robot against 1.95 mm simulated in the same maze.
+4. **Our camera is an OV5647**, not the IMX219 assumed (`rpicam-hello --list-cameras`), so its view is probably narrower.
+5. Check the odometry model against the CP2 run with the old heading source.
+
+## 6. Open questions for Atman (first round)
+1. Competition date, robot hours until then, and is a maze available to practise in?
+2. Does the 10 min limit cover Level 1 alone, or all levels together?
+3. Tags: family, IDs, printed size, height, on walls or standing? Can we get some now?
+4. Arena size, and what happens on wall contact?
+
+## 7. Robot session A: no new code needed, about 60 min
+Tests the riskiest unknowns (camera, tags, long runs) and gives the simulator real numbers. Robot driven by hand only.
+
+**A1. Camera calibration, 15 min.** Proves tag distances can be trusted. Pass: reprojection error under 0.5 px.
+```bash
+ros2 run camera_ros camera_node --ros-args -p orientation:=180 -p width:=640 -p height:=480 -p format:=BGR888
+# second terminal, on NoMachine. Set --size (inner corners) and --square (m) to your board:
+ros2 run camera_calibration cameracalibrator --size 6x8 --square 0.025 --ros-args -r image:=/camera/image_raw -p camera:=/camera
+# after Calibrate and Save:
+tar -xvf /tmp/calibrationdata.tar.gz -C ~/mbot_ws/src/mbot_vision/calibration/
+cd ~/mbot_ws && colcon build --packages-select mbot_vision && source install/setup.bash
+```
+**A2. Tag reading, 20 min.** Proves range and angle. Tag at its real height, robot still, 5 s each: camera to tag 0.3, 0.5, 0.8, 1.0 and 1.5 m square on (tape); then 0.5 m at 30, 45 and 60 deg;
+then turn on the spot past the tag by teleop, slowly and at 1 rad/s. Write down the order. Pass: within 3 cm at 0.5 m, read at 1 m, read while turning.
+```bash
+ros2 launch mbot_vision apriltag.launch.py
+mkdir -p ~/mbot_ros_labs/"Checkpoint 4" && ros2 bag record /detections /tf /tf_static /odom /scan /camera/camera_info -o ~/mbot_ros_labs/"Checkpoint 4"/tags_1
+```
+**A3. Long maze drive, 20 min.** Proves SLAM on 8-10 real minutes with the new firmware. Still for 20 s, teleop through every corridor at least twice and in both directions, stop within about 30 cm of the start, still for 10 s.
+No tape needed: the still scans give the truth. Type 0 at the three prompts. Pass (offline): end error under 1 cm and 1 deg. Use `mapping`, not `slam`: the `slam` bag is 1.5 GB.
+```bash
+~/mbot_ros_labs/src/scripts/live_run.sh longrun_1 mapping
+ros2 run teleop_twist_keyboard teleop_twist_keyboard      # second terminal; press x 7 times: 0.24 m/s, turning stays 1 rad/s
+```
+**Later sessions:** B (after M2) emergency stop, slow-down and the CP3 video; C (after M3) two full Level 1 runs; D (after M5) Levels 2 and 3 together. Details come with each milestone.

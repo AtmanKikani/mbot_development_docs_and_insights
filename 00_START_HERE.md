@@ -45,6 +45,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | `10_decision_log.md` | Dated decisions with their reasons |
 | `11_cp3_navigation_exploration_plan.md` | CP3 + Event 2 navigation plan: what scores, alternatives per component, two-tier simulator, benchmark levels L0-L4, phases, open decisions (2026-12-13) |
 | `12_sim_learnings.md` | **Physics and characterisation in one place:** simulator parameters, top speed, delays, battery, grip, sensing errors, simulated against real results, wrong assumptions, what's still unknown; section 12 is the full simulator (2026-12-16) |
+| `13_event2_review.md` | **Event 2:** SLAM audit with evidence, problem list, proposed plan and milestones, robot session commands, held-out maze seeds (2026-12-16) |
 | `MBot_Forklift_Dimensions.pdf` | Team drawings of robot, forklift and box with a data table (mm, origin at the axle centre). `mbot_sim` geometry comes from it |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
@@ -52,8 +53,8 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | Area | State |
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
-| Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Live SLAM tested; localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, Theta*, frontier explorer: **TODO, and most competition points depend on them**. Plan in `11_...`, waiting on the decisions in its section 7 |
+| Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Audit 2026-12-16: SLAM's pose is too weak for Event 2 (`13_...`); localization tested on bags only |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, Theta*, frontier explorer: **TODO, and most competition points depend on them**. Plan in `11_...`, revised in `13_...`, waiting on Atman's answers |
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
 | Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
@@ -66,7 +67,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
 2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
 3. **Full simulator `mbot_sim` is ready** (2026-12-16, PC `simpc`, `/home/aechmon/mbot_home/mbot_sim`; private GitHub repo `AtmanKikani/mbot_sim`, branch `main`, latest release tag `sim-v2`; its `CHANGELOG.md` says which old results still compare). Develop planners, explorer and Event 3 code against it. Next for it: measure what `12_...` section 12 and its README list as assumed, camera calibration first.
-4. Checkpoint 3: get the decisions in `11_...` section 7, then build the planners and explorer.
+4. Event 2 and Checkpoint 3: agree the revised plan and questions in `13_...`, run robot session A (camera, tags, long drive), then start with SLAM.
 5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
 
 ## Simulator tests (Claude on the PC, host `simpc`)
