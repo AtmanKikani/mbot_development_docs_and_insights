@@ -46,6 +46,7 @@ Last full update: 2026-12-15 evening. State table and decision log: 2026-12-16, 
 | `11_cp3_navigation_exploration_plan.md` | CP3 + Event 2 navigation plan: what scores, alternatives per component, two-tier simulator, benchmark levels L0-L4, phases, open decisions (2026-12-13) |
 | `12_sim_learnings.md` | **Physics and characterisation in one place:** simulator parameters, top speed, delays, battery, grip, sensing errors, simulated against real results, wrong assumptions, what's still unknown; section 12 is the full simulator (2026-12-16) |
 | `13_event2_review.md` | **Event 2:** SLAM audit with evidence, problem list, proposed plan and milestones, robot session commands, held-out maze seeds (2026-12-16) |
+| `14_where_everything_is.md` | **The robot was returned on 2026-12-16: where all code, data and pictures are now**, results that can be quoted, notes for the project web page |
 | `MBot_Forklift_Dimensions.pdf` | Team drawings of robot, forklift and box with a data table (mm, origin at the axle centre). `mbot_sim` geometry comes from it |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
