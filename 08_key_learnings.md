@@ -32,6 +32,8 @@ Add new ones at the end of the right section, dated.
 - **Standing still isn't harmless for our SLAM:** the filter stops updating, but every scan is still drawn into the map at the frozen, wrong pose.
 - **`apriltag_ros` takes 4.5 GB of memory for Custom48h12,** whatever `max_hamming` says. Three of them froze a 15 GB PC and looked like lost camera images. Load `libfewer_bits.so` (`mbot_nav`): 68 MB (2026-12-16).
 - **Give `ros2 topic echo --once` the message type in scripts.** Without it the command quits at once if the topic doesn't exist yet, so a "wait for /scan" check passes or fails by luck (2026-12-16; `live_run.sh` still has it).
+- **Scripts that start driving nodes must trap HUP.** When SSH drops, bash ends without its EXIT trap and the nodes keep driving (2026-12-16).
+- **Thresholds tuned on clean simulated walls fail on real ones.** Check how close real data comes to each limit, not only whether the result is right (2026-12-16, wall flatness in `scan_slam`).
 - **Set a build type.** Without `CMAKE_BUILD_TYPE`, colcon builds unoptimised C++: 3.1x slower here.
 
 ## ROS and tooling

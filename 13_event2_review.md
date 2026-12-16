@@ -126,6 +126,19 @@ The sixth patrol (maze 34) visited all tags in order and ended 0.9 cm and 2.0 de
 
 **Invalid runs, not counted:** the patrols of that batch and several runs of the next (level 2) were stopped by us or aborted. The PC ran on battery and fell behind real time, so the simulator's stamps became over 0.5 s old and the controller's stale-pose stop refused to drive. `event2_sim.py` now marks such runs INVALID. Connect the charger before running three mazes at once.
 
+**First real lap with the new SLAM** (`Competition/event2_runs/lap_4`, hand-driven, 12.6 m, 176 s, 2026-12-16):
+
+| | Result |
+|---|---|
+| SLAM's end pose against standstill scans (start and end) | 0.1 cm and 0.1 deg off. The robot itself stood 2.8 cm from its start pose |
+| Wheels and gyro alone | 9 cm and 3 deg off |
+| Tags 1-4 | all read, 38-72 readings each at 0.25-1.1 m; positions repeat within 0.2 cm (median) standing still, about 1 cm while turning; within 1.3 cm of a mapped wall |
+| Maze | about 3.9 x 2.0 m, tightest spot on the path 12 cm from the robot's centre to a wall |
+
+**That lap showed a weakness:** real walls come out 3-4 cells thick in the map, so few points passed the "flat wall" test. 23 scans were not matched, and the whole-map search could settle 8 deg off. The limit is now 0.6 instead of 0.8, and cells hit only once no longer count. Weakest 5% of scans: 635 matched points instead of 103. 30 simulated drives: worst end error 0.07 cm instead of 1.98.
+
+**Self-driving runs** use `scripts/event2_run.sh`. Any gamepad button, Ctrl+C or a dropped SSH connection stops the robot (tested with the drive commands disconnected; last command within 0.03 s). Before 2026-12-16 03:46 a dropped connection left everything running.
+
 **The tag detector needs 4.5 GB of memory as shipped** (found 2026-12-16). `apriltag_ros` always asks for 2-bit error correction, and for Custom48h12 that table is huge; `max_hamming: 0` doesn't prevent it. On the Pi it fails to start under a 3.5 GB cap. `libfewer_bits.so` (in `mbot_nav`, loaded with LD_PRELOAD) brings it down to 68 MB. **Always start the detector through `event2.launch.py` or the `event2_*.sh` scripts, not `mbot_vision`'s launch file.**
 
 Tools: `scripts/event2_sim.py` (the whole event in the simulator), `scripts/event2_record.sh` (robot test 1), `slam_replay`, `nav_check`.
