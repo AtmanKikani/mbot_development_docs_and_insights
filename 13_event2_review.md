@@ -1,6 +1,6 @@
 # Event 2 review: SLAM audit, revised plan, robot sessions (2026-12-16)
 
-**Status: proposed. Nothing is built and no robot code has changed. Waiting for Atman's answers (section 6).**
+**Status: Atman answered on 2026-12-16 and said to go ahead (section 6). Building starts with M1.**
 Evidence and tools: `~/mbot_ros_labs/Checkpoint 3/bench/20261216_slam_audit/`. Simulator: `sim-v2`.
 
 ## 1. The main result
@@ -45,7 +45,7 @@ Impact is for Event 2. "Measured" = on recordings or with our real code offline;
 | 8 | Motion under 5 mm and 0.57 deg per scan is thrown away | Measured: 17 cm and 11 deg in total on the CP2 run. Limit is 0.038 m/s at our scan rate; the controller creeps at 0.04 | Medium, worst at the finish | Goes away with 1 |
 | 9 | Map is fixed at 10 x 10 m around the odometry origin | Read | Unknown: depends on the arena | Larger grid, centred on the start |
 | 10 | `exploration.launch.py` starts RTR, not pure pursuit | Read | Low | One line |
-| 11 | Tag config gives IDs 10 and up a size of 1.08 cm | Read | 5x wrong distance if such IDs are used | Set after we know the tags |
+| 11 | **Corrected: the tag sizes are right.** Our tags are nested Custom48h12, 90 mm printed width. The detector wants the size at the border: 6/10 of it = 54 mm for the outer tag, 10.8 mm for the inner one (checked against the library). IDs 10, 20, ... 90 in the config are the inner tags | Library check | **Only ID 10 is a trap:** the config treats it as an inner tag, so an *outer* tag 10 would read 5x too close | Use outer tags only. Treat ID 10 as inner when it sits inside tag 1, otherwise as outer (54 mm) |
 
 ## 4. Revised plan
 **Keep:** exact distance grid, A\* with clearance cost, pure pursuit in precise mode, nearest-frontier as baseline and cost-utility frontiers as the goal, one mission node.
@@ -77,11 +77,14 @@ For SLAM, somewhat. Requests are in `simpc:~/mbot_home/SIM_REQUESTS.md`:
 4. **Our camera is an OV5647**, not the IMX219 assumed (`rpicam-hello --list-cameras`), so its view is probably narrower.
 5. Check the odometry model against the CP2 run with the old heading source.
 
-## 6. Open questions for Atman (first round)
-1. Competition date, robot hours until then, and is a maze available to practise in?
-2. Does the 10 min limit cover Level 1 alone, or all levels together?
-3. Tags: family, IDs, printed size, height, on walls or standing? Can we get some now?
-4. Arena size, and what happens on wall contact?
+## 6. Atman's answers (2026-12-16)
+- **Run plan:** Level 1 mapping, then straight to Level 3. No separate Level 2 run. The 10 minutes cover everything together.
+- **Budget:** about 1 robot hour and 1.5 h of development. Keep robot tests few and combined.
+- **Mazes:** two practice mazes. One has the tags on its walls; the other is the Event 3 mock-up, with tags on the pallet blocks.
+- **Tags:** AprilTag 3, Custom48h12, nested, 90 mm printed width, IDs 1 to 10. Orient on the outer tag.
+- **Arena:** about the size of the Event 1 and Event 3 maps.
+- **Wall contact counts as failure.**
+- **Still to confirm with the staff:** that a Level 3 patrol also earns the 100 points of Level 2 when Level 2 isn't run separately.
 
 ## 7. Robot session A: no new code needed, about 60 min
 Tests the riskiest unknowns (camera, tags, long runs) and gives the simulator real numbers. Robot driven by hand only.
