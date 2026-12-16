@@ -65,7 +65,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 ## Next steps
 1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
 2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
-3. **Full simulator `mbot_sim` is ready** (2026-12-16, PC `simpc`, `/home/aechmon/mbot_home/mbot_sim`; private GitHub repo `AtmanKikani/mbot_sim`, branch `main`). Develop planners, explorer and Event 3 code against it. Next for it: measure what `12_...` section 12 and its README list as assumed, camera calibration first.
+3. **Full simulator `mbot_sim` is ready** (2026-12-16, PC `simpc`, `/home/aechmon/mbot_home/mbot_sim`; private GitHub repo `AtmanKikani/mbot_sim`, branch `main`, latest release tag `sim-v2`; its `CHANGELOG.md` says which old results still compare). Develop planners, explorer and Event 3 code against it. Next for it: measure what `12_...` section 12 and its README list as assumed, camera calibration first.
 4. Checkpoint 3: get the decisions in `11_...` section 7, then build the planners and explorer.
 5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
 
