@@ -31,6 +31,7 @@ Add new ones at the end of the right section, dated.
 - **One finished run says little about a random algorithm.** The same SLAM on the same bag ends 0.6 to 13.6 cm off, depending only on the random seed.
 - **Standing still isn't harmless for our SLAM:** the filter stops updating, but every scan is still drawn into the map at the frozen, wrong pose.
 - **`apriltag_ros` takes 4.5 GB of memory for Custom48h12,** whatever `max_hamming` says. Three of them froze a 15 GB PC and looked like lost camera images. Load `libfewer_bits.so` (`mbot_nav`): 68 MB (2026-12-16).
+- **Give `ros2 topic echo --once` the message type in scripts.** Without it the command quits at once if the topic doesn't exist yet, so a "wait for /scan" check passes or fails by luck (2026-12-16; `live_run.sh` still has it).
 - **Set a build type.** Without `CMAKE_BUILD_TYPE`, colcon builds unoptimised C++: 3.1x slower here.
 
 ## ROS and tooling
