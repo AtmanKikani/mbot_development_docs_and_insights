@@ -132,7 +132,7 @@ Tools: `scripts/event2_sim.py` (the whole event in the simulator), `scripts/even
 
 ## 7. Robot session A: no new code needed, about 60 min
 **Replaced on 2026-12-16 by `scripts/event2_record.sh` (A2 and A3 in one lap, with the new SLAM). Only A1 is still done as written here. Robot runs: `scripts/event2_run.sh map|patrol <name>`.**
-**Driving by hand: `scripts/gamepad_drive.py` (USB gamepad; hold a shoulder button and push the left stick; needs `sudo usermod -aG input mbot` once). The lap also records compressed camera pictures, about 0.4 GB per 15 min in all.**
+**Driving by hand: `scripts/gamepad_drive.py` (USB gamepad; hold a shoulder button and push the left stick; needs `sudo usermod -aG input mbot` once). Atman's pad is a DualShock 3: pairing over Bluetooth needs `ClassicBondedOnly=false` in `/etc/bluetooth/input.conf` (BlueZ 5.72), the USB cable once, and "yes" in `bluetoothctl`. The script stops the robot within about 0.6 s when the pad's motion sensors go silent, because Linux otherwise keeps the last stick position after the link is lost. The lap also records compressed camera pictures, about 0.4 GB per 15 min in all.**
 
 Tests the riskiest unknowns (camera, tags, long runs) and gives the simulator real numbers. Robot driven by hand only.
 
