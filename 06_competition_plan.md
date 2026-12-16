@@ -5,6 +5,7 @@ Course docs: https://rob550-docs.github.io/docs/botlab/ (source of truth for rul
 ## Events and full-points tolerances (as read on 2026-12-12)
 - **Event 1:**
   - accuracy run: end within **3 cm (x and y) and 15 deg**;
+  - the accuracy run must also **run SLAM and produce a map**, worth up to 100 of the 300 points (rules page read 2026-12-16; our runs before that used odometry only, so they would have lost those points);
   - speed run: ≤ 50 s for 100 points, end within 20 cm and 45 deg.
   - **Path (class announcement, 2026-12-13; image `~/mbot_ros_labs/Competition/event1_path_announced_20261213.png`):**
     - not a plain rectangle;
