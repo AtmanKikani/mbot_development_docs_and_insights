@@ -239,3 +239,18 @@ Neither one models slip, lidar, the dead zone or jerky slow turns.
 - **Event 3 layout traps** (positions read off the course picture): the fork tips reach 20 cm ahead of the axle, so the robot can't turn on the spot in front of the red boxes by the walls. The posts beside the two lower reds leave about 7 cm for half a robot (8-10 cm): come in about 12 deg off square.
 - **Fork tolerance:** up to 10 mm sideways and 12 deg of heading still picked up, because the box slides and lines itself up; 13 mm pushes it away. Lift 2-6 mm goes in, 0 and 8 mm don't. Rests on assumed crate mass, friction and slot height, and doesn't hold for a box against a wall.
 - AprilTags (54 mm, our `decimate: 4`) are read to about 1.2 m square on and 0.9 m at an angle. Square on, the yaw is the weakest number. Our camera isn't calibrated, so real distance errors are unknown.
+- **SLAM in the CP1 maze:** 6 of 6 runs finished (2 nominal, 4 randomised). Map precision 0.99, recall at least 0.995; end error 2.7 cm median, 6.3 cm worst.
+
+**Reported by the simulator's agent, no saved result files found (2026-12-16)**
+- Event 2: a driver that knows the true map patrolled 60 of 60 random mazes without contact. It shows the mazes are drivable, not that our explorer works.
+- One pick and stack with true positions known: 12 of 12 at level 1, 10 of 12 at level 2.
+- AprilTags through the real `apriltag_ros`: 0.2993 m read at a true 0.300 m, about 120 ms delay.
+- Lidar differences left: fewer identical neighbouring readings than the robot (0.31 against 0.41-0.50), and no rays that are always missing.
+
+**Robot outline** (from `MBot_Forklift_Dimensions.pdf`: CAD, not a ruler; mm from the axle centre): 193 wide over the wheels, body from -125 to 45. With forks, the front reaches 198.
+Turning on the spot therefore sweeps a radius of about 125 without the forklift and about 200 with it.
+
+**Setting it up from GitHub:** `mbot_sim` needs these folders beside it, with these names. `setup_env.sh` has never been run on a clean machine.
+- `mbot_firmware_ros` (branch `atman`), `mbot_ws/src` (`mbot_ros2_ws`, branch `atman`), `mbot_ros_labs/src` (`mbot_ros_labs`, branch `atman`).
+- `mbot_ros_labs/Competition/racelines/`: **not on GitHub**, copy it from the Pi. The `event1_raceline` scenario needs it.
+- Only to refit or revalidate: `~/mbot_wheel_model/plant_params.json` and the recorded bags, also not on GitHub.

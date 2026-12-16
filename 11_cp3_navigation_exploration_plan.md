@@ -166,4 +166,4 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 3. **Explorer:** E1 baseline + E2 (recommended), and whether E3 is worth a slot.
 4. **Where the sim and benchmark code lives (sim settled: its own repo, `mbot_sim`; benchmark code still open):** labs `atman` (new `mbot_sim` package + `mbot_nav` tests; recommended, since it's development infrastructure), or the `characterisation-testing` branch.
 5. **CP3 deadline:** decides whether Phase 1 runs in parallel with Phase 0.
-6. **Robot footprint:** measure the outer width and length including wheels (the description file only says body 0.18 x 0.13 m). The inflation radius depends on it.
+6. **Robot footprint (CAD values now in `12_...` section 12: 193 mm wide, 125 mm turning radius without forklift; ruler check still open):** measure the outer width and length including wheels (the description file only says body 0.18 x 0.13 m). The inflation radius depends on it.
