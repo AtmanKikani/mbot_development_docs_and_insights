@@ -110,6 +110,20 @@ Event 1 on the same code: racing line 6 of 6 (9.40-10.11 s, as before), race mod
 
 **Larger mazes** (`sim-v2`, level 1, `maze:large:30-32`): mapping 3 of 3 complete, no contact, end error 0.8-1.1 cm, 4 of 4 tags, but in 253, 298 and 310 s against a limit of 330 s, so there is little time to spare in a maze that size.
 
+**Rerun with the charger connected** (`sim-v2`, tags on walls, all runs valid):
+
+| | Complete | Contact | True end error |
+|---|---|---|---|
+| Large mazes 30-32, patrol | 3 of 3 (118-152 s) | none | by SLAM 0.0-0.2 cm |
+| Level 2 errors, `maze:33-38`, mapping | 6 of 6 (74-192 s) | none | worst 2.4 cm |
+| Level 2 errors, `maze:33-38`, patrol | 5 of 6 (91-133 s) | none | worst 2.4 cm |
+
+The sixth patrol (maze 34) visited all tags in order and ended 0.9 cm and 2.0 deg off. It only missed our own 1.5 deg target (1.5 by SLAM), not the rules' 15 deg.
+
+**Free-standing tags fail** (`standing_tags`, `maze:39-41`, level 1). The boards are 15 cm high, below the lidar (18.4 cm), so only the camera sees them. Mapping was complete in 1 of 3; in mazes 40 and 41 the robot drove into a board and pushed on for over a minute. Two causes to fix if such tags are used: nothing notices "commanded to move but not moving" quickly, and boards are unknown until their tag is read. Atman's real maze has its tags on walls.
+
+**Unsure localization** (maze 39 patrol): the search had the right place, but a similar one was only 1.6x worse (1.8 is required), and turning on the spot can't settle that. It stopped without driving. Idea: let a known tag in view decide.
+
 **Invalid runs, not counted:** the patrols of that batch and several runs of the next (level 2) were stopped by us or aborted. The PC ran on battery and fell behind real time, so the simulator's stamps became over 0.5 s old and the controller's stale-pose stop refused to drive. `event2_sim.py` now marks such runs INVALID. Connect the charger before running three mazes at once.
 
 **The tag detector needs 4.5 GB of memory as shipped** (found 2026-12-16). `apriltag_ros` always asks for 2-bit error correction, and for Custom48h12 that table is huge; `max_hamming: 0` doesn't prevent it. On the Pi it fails to start under a 3.5 GB cap. `libfewer_bits.so` (in `mbot_nav`, loaded with LD_PRELOAD) brings it down to 68 MB. **Always start the detector through `event2.launch.py` or the `event2_*.sh` scripts, not `mbot_vision`'s launch file.**
