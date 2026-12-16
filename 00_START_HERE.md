@@ -7,7 +7,7 @@ was measured, what was decided and why, and what bit us. Chat context is lost be
 - **How the robot moves, senses and lags:** `12_sim_learnings.md`. Read it before touching a controller or simulator.
 - **Testing code without the robot:** "Simulator tests" on this page.
 
-Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics and delays collected in `12_...`).
+Last full update: 2026-12-15 evening. State table and decision log: 2026-12-16, after the competition (Events 1 and 2 done, **won**).
 
 ## How to work with the owner (Atman); from `sources/agent_prompt.md`
 - Explain **why**, not just what. End every task with **"Key learning takeaways"** (3-6 bullets).
@@ -54,11 +54,12 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
 | Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Audit 2026-12-16: SLAM's pose is too weak for Event 2 (`13_...`); localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, frontier explorer: written 2026-12-16, work in the simulator, **not yet on the robot**. Theta*: still a stub. Plan in `11_...`, revised in `13_...`, waiting on Atman's answers |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit, obstacle grid, A*, frontier explorer: all worked on the robot in the competition, 2026-12-16. Theta*: still a stub. Plan in `11_...`, revised in `13_...` |
 | Checkpoint 4 (camera, AprilTags) | Camera calibrated and tags read on the robot, 2026-12-16 (`08_...`, `13_...`) |
-| Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
+| Event 1 | Done 2026-12-16. Accuracy with SLAM 45.2 s, 0.3 cm off. Racing line 9.9 s clean, 9.4 s (cones not reported), 9.2 s with 2 cones bumped |
+| Event 2 | Done 2026-12-16, full points: mapping 151 and 161 s, Level 3 139 s, always 4 of 4 tags |
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
-| Labs `atman` | `799f002`, committed 2026-12-16, **not pushed** (`b295825` is): clean accuracy map, live map page |
+| Labs `atman` | `d2b62df`: final competition version, 2026-12-16 |
 | Characterisation | Done for driving and heading (`12_...`). `robot_characterise.py` has never been run with the robot moving |
 | Simulator | `mbot_sim` (2026-12-16): all three events, random mazes, scoring. Event 1 times within 1.3% of six real runs; camera and forklift rest on assumed values |
 | Forklift | Teammate writes the motor/servo code; not mounted as of 2026-12-13 (adds mass: redo the characterisation) |
@@ -84,8 +85,7 @@ EOF
   in `mbot_sim/config/stacks.yaml` on the PC. For Event 2, name the worlds too: `maze:0-9 maze1 maze2` (`maze:<seed>` is a random maze).
 - **Event 2 mazes are tunable** (2026-12-16): size, loops, number of tags, tags on walls or standing on the floor. Presets such as `maze:hard:0-4`, or
   `--maze width=6 loops=2 tags=5`. All settings: `mbot_sim/config/mazes.yaml`. Standing tags are below the lidar by default, so only the camera sees them [assumed].
-- **`event2_explore` starts our real nodes** (SLAM, `navigation_node`, `controller_node`, `exploration_node`). The planners and explorer are still
-  stubs (2026-12-15), so it can't score until they are written.
+- **`event2_explore` starts our real nodes** (SLAM, `navigation_node`, `controller_node`, `exploration_node`).
 - **One request at a time.** Every call continues the same Claude session on the PC, so two agents would mix their work.
 - **`rsync` doesn't delete:** a file removed or renamed on the Pi stays on the PC until it is removed there too.
 - `simpc` is an entry in the Pi's `~/.ssh/config`. If it stops answering, the PC is off or its address has changed.
