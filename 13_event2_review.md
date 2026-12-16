@@ -167,6 +167,21 @@ The emergency stop held twice on the way back from mapping (15 mm from the outli
 - **Level 3 visits the known tags first**, in ID order, and searches only afterwards. If it then finds one with a lower ID, it goes on from that one, so the order is right.
 - `event2_full.sh` goes on to Level 3 whenever a map was saved.
 
+**Second robot test with these changes** (`Competition/event2_runs/run_3`, 2026-12-16, battery 9.8 V): **all four tags found in one pass and all four visited in order.**
+
+| | Mapping | Level 3 |
+|---|---|---|
+| Time | 113 s (was 151) | 120 s (was 202) |
+| Tags | 4 of 4 | 4 of 4, camera 0.29-0.34 m from each (50 cm allowed), one full turn at each |
+| True end pose (standstill lidar scans) | 0.4 cm, 1.3 deg | 0.3 cm, 1.6 deg |
+| Localized | - | after 0.7 s, without turning |
+
+- The summary said INCOMPLETE for Level 3 only because of our own 1.5 deg limit (rules: 15 deg). It is 3 deg now.
+- "tag 1 expected here but not seen" was a bug: the mission asked whether the camera works before it had started. The tag was in the pictures. It asks on arrival now. Neither change has been driven on the robot yet.
+- One emergency stop while mapping (19 mm from the outline), it freed itself.
+
+**Simulator, `sim-v2`, same code as run_3** (`maze:33-38`, level 2 errors): mapping 6 of 6 (median 147 s, max 205), Level 3 6 of 6 (median 113 s, max 124), no contact, worst end 2.4 cm. Looking around more often while exploring (`sweep_gain` 0.6 instead of 1.2) wasn't faster: median 158 s, max 223; kept 1.2. Event 1 after the controller change: raceline 6 of 6 (9.46-10.05 s), race 6 of 6 (14.91-15.05 s), no contact.
+
 ## 7. Robot session A: no new code needed, about 60 min
 **Replaced on 2026-12-16 by `scripts/event2_record.sh` (A2 and A3 in one lap, with the new SLAM). Only A1 is still done as written here. Robot runs: `scripts/event2_run.sh map|patrol <name>`.**
 **Driving by hand: `scripts/gamepad_drive.py` (USB gamepad; hold a shoulder button and push the left stick; needs `sudo usermod -aG input mbot` once). Atman's pad is a DualShock 3 clone. Over USB it becomes an Xbox 360 pad within a second, so the PS3 cable pairing can't work. Hold its PS button until it shows up as "Gamepad", then pair it like any Bluetooth device (`scripts/gamepad_pair.py`); paired 2026-12-16, afterwards pressing PS should be enough. No change to `/etc/bluetooth/input.conf` is needed. In this mode hold L1 or R1 to drive. It has no motion sensors, so the script stops the robot after 1.5 s without any news from the pad. For pads with sensors it stops within about 0.6 s when the pad's motion sensors go silent, because Linux otherwise keeps the last stick position after the link is lost. The lap also records compressed camera pictures, about 0.4 GB per 15 min in all.**
