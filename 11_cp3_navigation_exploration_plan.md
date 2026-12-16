@@ -91,6 +91,8 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 - **Event 3:** navigation in a known map + the teammate's forklift code.
 
 ## 4. Simulator: options and recommendation
+**Superseded 2026-12-16:** Tier B exists as `mbot_sim`, a separate MuJoCo + ROS repo on the PC (`00_START_HERE.md`, "Simulator tests"). It also runs without ROS, about 15 times faster than real time. The text below is the original plan.
+
 **Constraints:**
 - Raspberry Pi 5, 4 cores, 8 GB, **no usable GPU**.
 - Gazebo's lidar sensor needs GPU rendering. The `gz_*` vendor libraries are installed, but no ROS bridge is.
@@ -159,9 +161,9 @@ Written 2026-12-13 (late) at Atman's request: "plan thoroughly, provide alternat
 **Order choice:** Atman asked for the simulator first. If the CP3 deadline is close, Phase 1's planner work doesn't need the simulator (L0/L1 are offline) and can run in parallel with Phase 0.
 
 ## 7. Decisions needed from Atman
-1. **Simulator:** two tiers (offline harness + ROS `mbot_sim`) as recommended, or only one?
+1. **Simulator (settled 2026-12-16: `mbot_sim` is built, see section 4):** two tiers (offline harness + ROS `mbot_sim`) as recommended, or only one?
 2. **Planner:** A\* with clearance cost + Theta\* for comparison (recommended), or add the Voronoi option to the benchmark too?
 3. **Explorer:** E1 baseline + E2 (recommended), and whether E3 is worth a slot.
-4. **Where the sim and benchmark code lives:** labs `atman` (new `mbot_sim` package + `mbot_nav` tests; recommended, since it's development infrastructure), or the `characterisation-testing` branch.
+4. **Where the sim and benchmark code lives (sim settled: its own repo, `mbot_sim`; benchmark code still open):** labs `atman` (new `mbot_sim` package + `mbot_nav` tests; recommended, since it's development infrastructure), or the `characterisation-testing` branch.
 5. **CP3 deadline:** decides whether Phase 1 runs in parallel with Phase 0.
 6. **Robot footprint:** measure the outer width and length including wheels (the description file only says body 0.18 x 0.13 m). The inflation radius depends on it.

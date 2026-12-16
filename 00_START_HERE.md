@@ -5,6 +5,7 @@ was measured, what was decided and why, and what bit us. Chat context is lost be
 
 - **Where things stand and what's next:** the state table and next steps on this page.
 - **How the robot moves, senses and lags:** `12_sim_learnings.md`. Read it before touching a controller or simulator.
+- **Testing code without the robot:** "Simulator tests" on this page.
 
 Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics and delays collected in `12_...`).
 
@@ -43,10 +44,10 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | `08_key_learnings.md` | Gotchas and lessons, collected across all checkpoints |
 | `10_decision_log.md` | Dated decisions with their reasons |
 | `11_cp3_navigation_exploration_plan.md` | CP3 + Event 2 navigation plan: what scores, alternatives per component, two-tier simulator, benchmark levels L0-L4, phases, open decisions (2026-12-13) |
-| `12_sim_learnings.md` | **Physics and characterisation in one place:** simulator parameters, top speed, delays, battery, grip, sensing errors, simulated against real results, wrong assumptions, what's still unknown (2026-12-15) |
+| `12_sim_learnings.md` | **Physics and characterisation in one place:** simulator parameters, top speed, delays, battery, grip, sensing errors, simulated against real results, wrong assumptions, what's still unknown; section 12 is the full simulator (2026-12-16) |
 | `sources/` | Copies of the detailed original docs (checkpoint READMEs, MOTOR_MODEL, wheel-PID reports, ...), refreshed by `sync_sources.sh` |
 
-## State on 2026-12-15 (check `git status` before trusting)
+## State on 2026-12-16 (check `git status` before trusting)
 | Area | State |
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
@@ -57,14 +58,34 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
 | Labs `atman` | `edbfe08`, pushed 2026-12-15: includes the racing line optimiser, tracker and `raceline_sim` |
 | Characterisation | Done for driving and heading (`12_...`). `robot_characterise.py` has never been run with the robot moving |
+| Simulator | `mbot_sim` (2026-12-16): all three events, random mazes, scoring. Event 1 times within 1.3% of six real runs; camera and forklift rest on assumed values |
 | Forklift | Teammate writes the motor/servo code; not mounted as of 2026-12-13 (adds mass: redo the characterisation) |
 
 ## Next steps
 1. Event 1: ask the GSI whether cutting inside the drawn path is allowed; the 9.99 s depends on it. Measure the real gaps to the cones.
 2. Event 1: run `event1_cone7_gap5_finish.csv` on a full battery, two or three times, to check it repeats.
-3. Atman is building a separate full simulator on another machine (2026-12-15). Inputs: `12_sim_learnings.md`, plus data copied from this Pi (it isn't in git).
+3. **Full simulator `mbot_sim` is ready** (2026-12-16, PC `simpc`, `/home/aechmon/mbot_home/mbot_sim`; own local git repo, no GitHub remote, so the PC has the only copy). Develop planners, explorer and Event 3 code against it. Next for it: measure what `12_...` section 12 and its README list as assumed, camera calibration first.
 4. Checkpoint 3: get the decisions in `11_...` section 7, then build the planners and explorer.
 5. Homing to the start pose with stationary lidar scans (needed for the 3 cm finishes).
+
+## Simulator tests (Claude on the PC, host `simpc`)
+Edit code only on the Pi. Copy it over, then ask the PC's Claude to build and test:
+```bash
+rsync -a ~/mbot_ros_labs/src/ simpc:mbot_home/mbot_ros_labs/src/
+rsync -a ~/mbot_ros_labs/Competition/racelines/ simpc:mbot_home/mbot_ros_labs/Competition/racelines/
+ssh simpc 'cd ~/mbot_home && ~/.local/bin/claude -p --resume 62c29406-352b-411c-927c-cc9f888c199d --permission-mode auto' <<'EOF'
+I changed <what>. Rebuild, run event1_raceline seeds 0-9 at level 1, and tell me
+what got better or worse and why. Do not edit mbot_ros_labs.
+EOF
+```
+- **Other scenarios:** swap `event1_raceline` for `event1_race`, `event1_accuracy`, `cp1_maze_slam`, `event2_explore` or `event3_vision`. They are defined
+  in `mbot_sim/config/stacks.yaml` on the PC. For Event 2, name the worlds too: `maze:0-9 maze1 maze2` (`maze:<seed>` is a random maze).
+- **`event2_explore` starts our real nodes** (SLAM, `navigation_node`, `controller_node`, `exploration_node`). The planners and explorer are still
+  stubs (2026-12-15), so it can't score until they are written.
+- **One request at a time.** Every call continues the same Claude session on the PC, so two agents would mix their work.
+- **`rsync` doesn't delete:** a file removed or renamed on the Pi stays on the PC until it is removed there too.
+- `simpc` is an entry in the Pi's `~/.ssh/config`. If it stops answering, the PC is off or its address has changed.
+- How far to trust it: `12_...` section 12. Full usage: `~/mbot_home/mbot_sim/README.md` on the PC.
 
 ## Repos and folders
 | Path | What |
@@ -75,3 +96,4 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 | `~/mbot_wheel_model` | Python model of the wheel speed loop and the wheel-PID saturation bug investigation (not a git repo) |
 | `~/fw_backup/` | Firmware images (see `07_...`) |
 | `~/mbot_ws/src` | Upstream MBot stack (GitHub `AtmanKikani/mbot_ros2_ws`, branch `atman`): messages and robot model, needed to build the labs repo. Read-only |
+| `simpc:~/mbot_home/` (the PC) | `mbot_sim` (the simulator) and copies of the repos above. Edit code on the Pi, not there |

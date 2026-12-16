@@ -211,3 +211,31 @@ Neither one models slip, lidar, the dead zone or jerky slow turns.
 | Motor sweeps, bare motor lag | `~/mbot_wheel_model/plant_params.json` |
 | Heading filter design | `03_odometry_imu_fusion.md` |
 | Controllers and run-by-run history | `05_planning_and_control.md` |
+
+## 12. Full simulator `mbot_sim` (2026-12-16, laptop: `/home/aechmon/mbot_home/mbot_sim`, see its README)
+**Simulated against real.** Same binaries and parameters, battery voltage from each log, 5 runs each. The motor model was fitted on the last two, so only the first four are a test.
+
+| Run | Robot | `mbot_sim` |
+|---|---|---|
+| Pure pursuit, precise | 44.5 s | 44.3 s |
+| Pure pursuit, race 0.5 m/s | 15.9 s | 15.7 s |
+| Pure pursuit, full race | 15.4 s | 15.4 s |
+| Racing line, 8 cm, 60% | 16.98 s | 17.08 s |
+| Racing line, 8 cm (fitted) | 11.01 s | 11.02 s |
+| Racing line, 5 cm, fast (fitted) | 9.99 s | 9.96 s |
+
+**New facts from the recorded data**
+- **The lidar ran at 7.6 Hz, not 10 Hz, on our own CP2 live run** (131 ms per scan; the course bags have 95-97 ms). Deskew and stationary-scan timing should read the period from the messages. Why ours is slower isn't known.
+- **The lidar reads about 0.8% long** (22 straight legs of the live run against taped wheel distance, standard error 0.1%).
+- **Maze cells are about 62.6 cm, not 61 cm:** the CP1 maze, corrected for that lidar scale. The two course mazes fit within about 1-2% of that. Event 1's path is announced in feet, so it stays 61 cm.
+- **Lidar dropouts come in fixed patches:** 5-9% of rays are missing most of the time, next to each other, and the median ray never drops. Corrupted ranges (>3 cm off) sit almost only on edges.
+- Motor model fitted to race bags: time constants L 0.046 / R 0.030 s, close to the November sweeps.
+- In races the robot turned 0.9% more than its wheels say (two runs); this is item 6 of "Still unknown", seen again.
+
+**What the simulator says (not yet checked on the robot)**
+- Event 1, 40 randomised robots, fast racing line: 9.4-11.0 s, no contact; end about 4 cm and 14 deg off, so usually 75 of 100 pose points.
+- Event 1, precise mode with our SLAM, 8 randomised robots: 43-44 s, end 1.3 cm (median), 7 of 8 runs the full 300 points.
+- Event 3 is possible: a driver that knows every true position makes all four stacks in 266 s. With randomisation it got the full 400 points in 7 of 12 runs; the misses followed wall contact.
+- **Event 3 layout traps** (positions read off the course picture): the fork tips reach 20 cm ahead of the axle, so the robot can't turn on the spot in front of the red boxes by the walls. The posts beside the two lower reds leave about 7 cm for half a robot (8-10 cm): come in about 12 deg off square.
+- **Fork tolerance:** up to 10 mm sideways and 12 deg of heading still picked up, because the box slides and lines itself up; 13 mm pushes it away. Lift 2-6 mm goes in, 0 and 8 mm don't. Rests on assumed crate mass, friction and slot height, and doesn't hold for a box against a wall.
+- AprilTags (54 mm, our `decimate: 4`) are read to about 1.2 m square on and 0.9 m at an angle. Square on, the yaw is the weakest number. Our camera isn't calibrated, so real distance errors are unknown.

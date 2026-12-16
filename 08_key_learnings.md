@@ -63,3 +63,5 @@ Add new ones at the end of the right section, dated.
 - Characterise at the level the controller works at: closed-loop wheel response, not motor physics. Make it a rerunnable script, because mass, battery and robot all change the numbers.
 - Keep experiments on `characterisation-testing` so they can't leak into competition builds.
 - Correct data where it's stored and record the correction (`meta.json`, notes).
+- **Replay runs the model was not fitted on.** `mbot_sim` matched the two races used for its motor fit, which proves little; the four others, within 1.3%, are the evidence (2026-12-16).
+- **A test rig can fail like the robot.** "Raceline ABORTED: no fresh /odom" in the simulator was the DDS middleware freezing, not the controller. Compare with a second middleware before changing control code.
