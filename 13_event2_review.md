@@ -86,7 +86,33 @@ For SLAM, somewhat. Requests are in `simpc:~/mbot_home/SIM_REQUESTS.md`:
 - **Wall contact counts as failure.**
 - **Still to confirm with the staff:** that a Level 3 patrol also earns the 100 points of Level 2 when Level 2 isn't run separately.
 
+## 6b. What is built (2026-12-16, simulator only, not yet driven on the robot)
+Interfaces: `mbot_nav/EVENT2_INTERFACES.md`. Code is in the labs repo, uncommitted.
+| Part | State | Measured |
+|---|---|---|
+| **SLAM** (`mbot_slam/common/scan_slam`, `slam_node`) | New. The old filter is `slam_node_pf` | 20 simulated drives it had never seen: 20/20 within 3 cm, 19/20 within 1 cm, worst 2.0 cm. Real CP2 bag: 0.2 cm. 3-6 ms per scan on the Pi |
+| **Finding itself** (`slam_node -p mode:=localize`) | New. Whole-map search with one scan, about 0.2-0.5 s on the Pi; believed only when a second scan agrees | Real bags: 163 of 163 right with a map that covers the place. 264 of 265 in simulated mazes, none wrong while sure. **In places that were never mapped it can be confidently wrong** (`slam_test`, map from the first 60%: 4 cases) |
+| **Safe driving** (grid, A*, navigation, controller) | New | 900/900 plans; 120 simulated mazes without contact; stops 2 cm before an unmapped wall; stops 0.8-0.9 s after losing pose or scans |
+| **Mission** (`event2_mission`, `event2.launch.py`) | New | With an ideal fake robot: 4/4 tags in 10/10 mazes, patrol 3/3 |
+
+**The whole event in the simulator** (`sim-v2`, level 1, `maze:20-25`, tags on walls; map, restart, random unknown start, patrol):
+
+| | Mapping (Level 1) | Patrol (Level 3) |
+|---|---|---|
+| Complete, no contact | 6 of 6 | 6 of 6, all tags in order |
+| Time | median 97 s, max 140 s | median 105 s, max 127 s |
+| True end error | median 0.5 cm, worst 1.4 cm | median 0.5 cm, worst 0.7 cm |
+| Map | "Excellent" 6 of 6 | |
+
+Event 1 on the same code: racing line 6 of 6 (9.40-10.11 s, as before), race mode without contact. These seeds were used during development, so the held-out check (900-939) is still to do.
+
+**The tag detector needs 4.5 GB of memory as shipped** (found 2026-12-16). `apriltag_ros` always asks for 2-bit error correction, and for Custom48h12 that table is huge; `max_hamming: 0` doesn't prevent it. On the Pi it fails to start under a 3.5 GB cap. `libfewer_bits.so` (in `mbot_nav`, loaded with LD_PRELOAD) brings it down to 68 MB. **Always start the detector through `event2.launch.py` or the `event2_*.sh` scripts, not `mbot_vision`'s launch file.**
+
+Tools: `scripts/event2_sim.py` (the whole event in the simulator), `scripts/event2_record.sh` (robot test 1), `slam_replay`, `nav_check`.
+
 ## 7. Robot session A: no new code needed, about 60 min
+**Replaced on 2026-12-16 by `scripts/event2_record.sh` (A2 and A3 in one lap, with the new SLAM). Only A1 is still done as written here. Robot runs: `scripts/event2_run.sh map|patrol <name>`.**
+
 Tests the riskiest unknowns (camera, tags, long runs) and gives the simulator real numbers. Robot driven by hand only.
 
 **A1. Camera calibration, 15 min.** Proves tag distances can be trusted. Pass: reprojection error under 0.5 px.
@@ -102,7 +128,7 @@ cd ~/mbot_ws && colcon build --packages-select mbot_vision && source install/set
 then turn on the spot past the tag by teleop, slowly and at 1 rad/s. Write down the order. Pass: within 3 cm at 0.5 m, read at 1 m, read while turning.
 ```bash
 ros2 launch mbot_bringup mbot_bringup.launch.py           # terminal 1: lidar and TF. Stop it before A3, which starts its own
-ros2 launch mbot_vision apriltag.launch.py                # terminal 2
+ros2 launch mbot_vision apriltag.launch.py                # terminal 2 (takes 4.5 GB, see 6b)
 # terminal 3 (terminal 4: teleop as in A3):
 mkdir -p ~/mbot_ros_labs/"Checkpoint 4" && ros2 bag record /detections /tf /tf_static /odom /scan /camera/camera_info -o ~/mbot_ros_labs/"Checkpoint 4"/tags_1
 ```

@@ -54,7 +54,7 @@ Last full update: 2026-12-15 evening (Event 1 racing line ran 9.99 s; physics an
 |---|---|
 | Checkpoint 1 (odometry, RTR) | Done, submitted |
 | Checkpoint 2 (mapping, MCL, SLAM) | Done, submitted. Audit 2026-12-16: SLAM's pose is too weak for Event 2 (`13_...`); localization tested on bags only |
-| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, Theta*, frontier explorer: **TODO, and most competition points depend on them**. Plan in `11_...`, revised in `13_...`, waiting on Atman's answers |
+| Checkpoint 3 (planning, control, exploration) | Pure pursuit done and robot-validated. Obstacle grid, A*, frontier explorer: written 2026-12-16, work in the simulator, **not yet on the robot**. Theta*: still a stub. Plan in `11_...`, revised in `13_...`, waiting on Atman's answers |
 | Checkpoint 4 (camera, AprilTags) | Not done; camera uncalibrated |
 | Event 1 | Pure pursuit: precise 44.5 s, race 15.4 s. **Racing line: 9.99 s on the robot** (`05_...`) |
 | Firmware `atman` | `9089377`, pushed: heading filter, wheel desaturation, `/motor_pwm`, per-robot profiles. Robot flashed with `~/fw_backup/mbot_classic_ros_hf_desat_20261213.uf2` |
